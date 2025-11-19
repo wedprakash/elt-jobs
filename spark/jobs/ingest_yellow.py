@@ -1,10 +1,11 @@
-
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, to_timestamp, expr
 from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DoubleType, TimestampType
 
 from google.cloud import storage
 import yaml
+from google.cloud import secretmanager
+import json
 
 
 def load_metadata(path="gs://etl-pipeline-trip-code/metadata/yellow_tripdata.yml"):
@@ -76,16 +77,10 @@ def main():
 
     # Simple validation example: drop rows with null pickup/dropoff
     df_clean = df.filter(col("pickup_datetime").isNotNull() & col("dropoff_datetime").isNotNull())
-    sfOptions = {
-        "sfURL": "wfybvne-qu44388.snowflakecomputing.com",
-        "sfUser": "PRAKASHWED0",
-        "sfPassword": "jR9yqwQTDFPwTir",
-        "sfDatabase": "NYC_TAXI",
-        "sfSchema": "TAXI_RAW",
-        "sfWarehouse": "COMPUTE_WH"
-    }
-
-    out_path = "s3a://nyc-taxi-yellow-raw/yellow_tripdata"
+    client = secretmanager.SecretManagerServiceClient()
+    secret_name = "projects/tidal-turbine-478616-f3/secrets/snowflake-credentials/versions/latest"
+    response = client.access_secret_version(request={"name": secret_name})
+    sfOptions = json.loads(response.payload.data.decode("UTF-8"))
     df_clean.repartition(4).write \
         .format("snowflake") \
         .options(**sfOptions) \
