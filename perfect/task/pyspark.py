@@ -23,10 +23,6 @@ def trigger_dataproc_job():
                 "clusterName": "cluster-a3a1"
             },
             "statusHistory": [],
-            "reference": {
-                "jobId": "job-b994e497",
-                "projectId": "tidal-turbine-478616-f3"
-            },
             "pysparkJob": {
                 "mainPythonFileUri": "gs://etl-pipeline-trip-code/pyspark/ingest_yellow.py",
                 "properties": {
