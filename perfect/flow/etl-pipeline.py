@@ -25,7 +25,6 @@ def dbt_flow(repo_zip_url: str = DEFAULT_REPO_ZIP) -> None:
 
     # dbt commands – executed sequentially using prefect-dbt integration
     run_dbt_commands(["deps"], project_dir)
-    run_dbt_commands(["seed"], project_dir)
     run_dbt_commands(["run"], project_dir)
     run_dbt_commands(["test"], project_dir)
 
