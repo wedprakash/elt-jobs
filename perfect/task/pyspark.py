@@ -41,7 +41,7 @@ def trigger_dataproc_job():
 
     # Optionally wait for job to finish
     finished_job = client.get_job(
-        project_id="YOUR_PROJECT_ID",
+        project_id="tidal-turbine-478616-f3",
         region="us-central1",
         job_id=result.reference.job_id
     )
