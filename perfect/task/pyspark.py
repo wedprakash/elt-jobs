@@ -53,15 +53,14 @@ def trigger_dataproc_job():
         )
 
         state = current.status.state
-        state_msg = current.status.state_message
 
-        print(f"Current state: {state.name} - {state_msg}")
+        print(f"Current state: {state.name}")
 
         if state in (
             dataproc_v1.types.JobStatus.State.ERROR,
             dataproc_v1.types.JobStatus.State.CANCELLED,
         ):
-            raise Exception(f"❌ Dataproc job failed: {state_msg}")
+            raise Exception(f"❌ Dataproc job failed")
 
         if state == dataproc_v1.types.JobStatus.State.DONE:
             print("✅ Dataproc job completed successfully!")
