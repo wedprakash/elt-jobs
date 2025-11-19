@@ -22,7 +22,6 @@ def trigger_dataproc_job():
             "placement": {
                 "clusterName": "cluster-a3a1"
             },
-            "statusHistory": [],
             "pysparkJob": {
                 "mainPythonFileUri": "gs://etl-pipeline-trip-code/pyspark/ingest_yellow.py",
                 "properties": {
@@ -35,7 +34,7 @@ def trigger_dataproc_job():
     # Submit job
     result = client.submit_job(
         request={
-            "project_id": "YOUR_PROJECT_ID",
+            "project_id": "tidal-turbine-478616-f3",
             "region": "us-central1",
             "job": job
         }
