@@ -17,13 +17,13 @@ def trigger_dataproc_job():
 
     # Job configuration
     job = {
-        "projectId": "tidal-turbine-478616-f3",
+        "project_id": "tidal-turbine-478616-f3",
         "job": {
             "placement": {
-                "clusterName": "cluster-a3a1"
+                "cluster_name": "cluster-a3a1"
             },
-            "pysparkJob": {
-                "mainPythonFileUri": "gs://etl-pipeline-trip-code/pyspark/ingest_yellow.py",
+            "pyspark_job": {
+                "main_python_file_uri": "gs://etl-pipeline-trip-code/pyspark/ingest_yellow.py",
                 "properties": {
                     "spark.jars.packages": "net.snowflake:spark-snowflake_2.12:3.1.5,net.snowflake:snowflake-jdbc:3.26.0"
                 }
