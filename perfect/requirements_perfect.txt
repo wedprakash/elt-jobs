@@ -2,3 +2,4 @@ prefect
 prefect-gcp
 google-cloud-dataproc
 prefect_dbt
+dbt-snowflake==1.10.15
