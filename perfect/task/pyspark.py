@@ -17,8 +17,6 @@ def trigger_dataproc_job():
 
     # Job configuration
     job = {
-        "project_id": "tidal-turbine-478616-f3",
-        "job": {
             "placement": {
                 "cluster_name": "cluster-a3a1"
             },
@@ -29,7 +27,6 @@ def trigger_dataproc_job():
                 }
             }
         }
-    }
 
     # Submit job
     result = client.submit_job(
