@@ -1,56 +1,37 @@
-import io
-import shutil
-import urllib.request
-import zipfile
-from pathlib import Path
-
 from prefect_dbt import PrefectDbtRunner, PrefectDbtSettings
-
-from prefect import flow, task
-from perfect.dbt_conf import DEFAULT_REPO_ZIP
+from prefect import task
+from pathlib import Path
 
 
 @task(retries=2, retry_delay_seconds=5, log_prints=True)
-def build_dbt_project(repo_zip_url: str = DEFAULT_REPO_ZIP) -> Path:
-    """Download and extract the demo dbt project, returning its local path.
+def build_dbt_project() -> Path:
+    """
+    Locate the dbt project inside the Prefect-cloned GitHub repository.
 
-    To keep the example fully self-contained we grab the GitHub archive as a ZIP
-    so users do **not** need `git` installed. The project is extracted from the
-    PrefectHQ/examples repository into a sibling directory next to this script
-    (`prefect_dbt_project`). If that directory already exists we skip the download
-    to speed up subsequent runs.
+    Prefect clones the repo automatically when using:
+        --from https://github.com/<user>/<repo> --credentials github-cred
+
+    This function simply identifies the dbt project directory without downloading ZIPs.
     """
 
-    project_dir = Path(__file__).parent / "prefect_dbt_project"
-    if project_dir.exists():
-        print(f"Using cached dbt project at {project_dir}\n")
-        return project_dir
+    # Prefect stores cloned repo under /opt/prefect/<repo-name>-<branch>
+    # Example: /opt/prefect/elt-jobs-main/
+    # Dynamically detect repo root based on file location.
+    repo_root = Path(__file__).resolve().parents[2]  # perfect/flow/... → repo root
 
-    tmp_extract_base = project_dir.parent / "_tmp_dbt_extract"
-    if tmp_extract_base.exists():
-        shutil.rmtree(tmp_extract_base)
+    # Your dbt project lives inside the repo, e.g.: repo/dbt/
+    project_dir = repo_root / "dbt_project/taxi_project"
 
-    print(f"Downloading dbt project archive → {repo_zip_url}\n")
-    with urllib.request.urlopen(repo_zip_url) as resp:
-        data = resp.read()
+    print(f"Detected repo root: {repo_root}")
+    print(f"Looking for dbt project at: {project_dir}")
 
-    with zipfile.ZipFile(io.BytesIO(data)) as zf:
-        zf.extractall(tmp_extract_base)
-
-    # Find the folder containing dbt_project.yml (in resources/prefect_dbt_project)
-    candidates = list(
-        tmp_extract_base.rglob("**/resources/prefect_dbt_project/dbt_project.yml")
-    )
-    if not candidates:
+    if not project_dir.exists():
         raise ValueError(
-            "dbt_project.yml not found in resources/prefect_dbt_project – structure unexpected"
+            f"dbt project directory not found at {project_dir}. "
+            f"Make sure your repo contains a 'dbt_project/taxi_project' folder."
         )
 
-    project_root = candidates[0].parent
-    shutil.move(str(project_root), str(project_dir))
-    shutil.rmtree(tmp_extract_base)
-
-    print(f"Extracted dbt project to {project_dir}\n")
+    print(f"Using dbt project located at: {project_dir}\n")
     return project_dir
 
 

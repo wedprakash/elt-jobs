@@ -21,7 +21,7 @@ def dbt_flow(repo_zip_url: str = DEFAULT_REPO_ZIP) -> None:
     native dbt execution.
     """
 
-    project_dir = build_dbt_project(repo_zip_url)
+    project_dir = build_dbt_project()
 
     # dbt commands – executed sequentially using prefect-dbt integration
     run_dbt_commands(["deps"], project_dir)
@@ -32,7 +32,7 @@ def dbt_flow(repo_zip_url: str = DEFAULT_REPO_ZIP) -> None:
 
 @flow(name="elt_flow", log_prints=True)
 def main():
-    trigger_dataproc_job()
+    # trigger_dataproc_job()
     dbt_flow()
 
 

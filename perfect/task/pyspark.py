@@ -4,7 +4,7 @@ from prefect_gcp import GcpCredentials
 from google.cloud import dataproc_v1
 
 
-@task
+@task(retries=2, retry_delay_seconds=10, log_prints=True)
 def trigger_dataproc_job():
 
     gcp_credentials = GcpCredentials.load("gcp-creds-dataproc")
