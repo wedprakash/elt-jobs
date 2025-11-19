@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: stg_yellow_tripdata
+    database: NYC_TAXI
+    schema: STG
+    columns:
+      - name: pickup_datetime
+        tests:
+          - not_null
+
+      - name: dropoff_datetime
+        tests:
+          - not_null
+
+      - name: total_amount
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+                arguments:
+                  min_value: 0
