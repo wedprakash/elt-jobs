@@ -7,7 +7,7 @@ def trigger_dataproc_job():
 
     # Load Prefect stored creds
     gcp_credentials = GcpCredentials.load("gcp-creds-dataproc")
-    creds = gcp_credentials.get_credentials()
+    creds = gcp_credentials.get_credentials_from_service_account()
 
     # Dataproc client
     client = dataproc_v1.JobControllerClient(
