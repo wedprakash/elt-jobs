@@ -31,7 +31,7 @@ def dbt_flow(repo_zip_url: str = DEFAULT_REPO_ZIP) -> None:
 
 @flow(name="elt_flow", log_prints=True)
 def main():
-    # trigger_dataproc_job()
+    trigger_dataproc_job()
     dbt_flow()
 
 
