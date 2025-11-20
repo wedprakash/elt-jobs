@@ -8,4 +8,6 @@ snowflake_credentials.json
 build
 dist
 spark_pipeline.egg-info
+dataproc_deps
+dataproc_deps.zip
 
