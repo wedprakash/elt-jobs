@@ -38,7 +38,7 @@ def main(metadata_file):
     # args = parser.parse_args()
     # metadata_file = args.metadata_file
     metadata = read_metadata(metadata_file)
-    trigger_dataproc_job()
+    trigger_dataproc_job(metadata)
     dbt_flow(metadata)
 
 
