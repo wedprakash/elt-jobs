@@ -93,3 +93,27 @@ def create_profiles_file(metadata) -> Path:
                 )
 
     return root_profile_dir
+
+
+def dbt_flow(metadata) -> None:
+    """Run the demo dbt project with Prefect using prefect-dbt integration.
+
+    Steps executed:
+    1. Download and setup the dbt project
+    2. Create profiles.yml for DuckDB connection
+    3. `dbt deps`   – download any package dependencies (none for this tiny demo).
+    4. `dbt seed`   – load seed CSVs if they exist (safe to run even when empty).
+    5. `dbt run`    – build the model(s) defined under `models/`.
+    6. `dbt test`   – execute any tests declared in the project.
+
+    Each step runs as a separate Prefect task with automatic retries and logging.
+    Uses the modern prefect-dbt integration for enhanced observability and
+    native dbt execution.
+    """
+    profile_dir = create_profiles_file(metadata)
+    project_dir = build_dbt_project()
+
+    # dbt commands – executed sequentially using prefect-dbt integration
+    commands = metadata["dbt"]["commands"]
+    for command in commands:
+        run_dbt_commands([command], project_dir, profile_dir)
