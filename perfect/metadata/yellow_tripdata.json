@@ -34,7 +34,7 @@
       "region": "us-central1",
       "gcp_credentials": "gcp-creds-dataproc",
       "api_endpoint": "us-central1-dataproc.googleapis.com:443",
-      "cluster_name": "cluster-0a46"
+      "cluster_name": "cluster-d3ee"
     }
   }
 }
