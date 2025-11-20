@@ -14,7 +14,7 @@ def main():
     metadata_gs_path = args.metadata_gs_path
 
     table = load_metadata(metadata_gs_path)
-    spark = create_spark_session(table["spark_pipeline"])
+    spark = create_spark_session(table["spark"])
 
     path = table["data"]["input_path"]
     print(f"Reading {path}")
