@@ -25,7 +25,7 @@
       "gs://etl-pipeline-trip-code/pyspark/deps/spark_pipeline-0.1.0-py3-none-any.whl"
     ],
     "spark_jars_packages": [
-      "net.snowflake:spark_pipeline-snowflake_2.12:3.1.5",
+      "net.snowflake:spark-snowflake_2.12:3.1.5",
       "net.snowflake:snowflake-jdbc:3.26.0"
     ],
     "metadata_gs_path": "gs://etl-pipeline-trip-code/metadata/yellow_tripdata.json",
