@@ -1,5 +1,5 @@
 from pyspark.sql.functions import to_timestamp, col, expr
-from base_transformer import BaseTransformer
+from spark_pipeline.transformation.base_transformer import BaseTransformer
 
 
 class YellowTripTransformer(BaseTransformer):
