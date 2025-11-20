@@ -22,12 +22,15 @@
   "spark_job": {
     "main_job_path": "gs://etl-pipeline-trip-code/pyspark/ingest_data_source_to_snowflake.py",
     "python_file_uris": [
-      "gs://etl-pipeline-trip-code/pyspark/deps/spark_pipeline-0.1.0-py3-none-any.whl"
+      "gs://etl-pipeline-trip-code/pyspark/deps/spark_pipeline-0.1.0-py3-none-any.whl",
+      "gs://etl-pipeline-trip-code/pyspark/deps/requirements.txt"
     ],
-    "spark_jars_packages": [
-      "net.snowflake:spark-snowflake_2.12:3.1.5",
-      "net.snowflake:snowflake-jdbc:3.26.0"
-    ],
+    "properties": {
+      "spark.jars.packages": "net.snowflake:spark-snowflake_2.12:3.1.5,net.snowflake:snowflake-jdbc:3.26.0",
+      "spark.dataproc.python.env": "YARN",
+      "spark.yarn.appMasterEnv.PIP_PACKAGES": "-r requirements.txt",
+      "spark.executorEnv.PIP_PACKAGES": "-r requirements.txt"
+    },
     "metadata_gs_path": "gs://etl-pipeline-trip-code/metadata/yellow_tripdata.json",
     "transformer": "YellowTripTransformer",
     "dataproc": {

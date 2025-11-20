@@ -21,9 +21,7 @@ def trigger_dataproc_job(metadata):
         "pyspark_job": {
             "main_python_file_uri": spark_job_config["main_job_path"],
             "python_file_uris": spark_job_config["python_file_uris"],
-            "properties": {
-                "spark.jars.packages": ",".join(spark_job_config["spark_jars_packages"])
-            },
+            "properties": spark_job_config.get("properties", {}),
             "args": [
                 "--metadata_gs_path", spark_job_config["metadata_gs_path"],
                 "--transformer", spark_job_config["transformer"]
