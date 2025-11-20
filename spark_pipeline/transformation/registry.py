@@ -1,5 +1,5 @@
-from transformer_factory import TransformerFactory
-from yellow_tripdata_transformer import YellowTripTransformer
+from spark_pipeline.transformation.transformer_factory import TransformerFactory
+from spark_pipeline.transformation.yellow_tripdata_transformer import YellowTripTransformer
 
 # Register all transformers here
 TransformerFactory.register("YellowTripTransformer", YellowTripTransformer)

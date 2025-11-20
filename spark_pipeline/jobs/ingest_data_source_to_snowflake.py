@@ -4,6 +4,7 @@ from spark_pipeline.transformation.transformer_factory import TransformerFactory
 from spark_pipeline.utils.snoflake_utils import load_snowflake_credentials, write_to_snowflake
 from spark_pipeline.utils.spark_utils import create_spark_session, read_data
 from spark_pipeline.utils.utils import load_metadata, build_schema
+import spark_pipeline.transformation.registry  # Ensure all transformers are registered
 
 
 def main():
