@@ -22,7 +22,7 @@ def trigger_dataproc_job(metadata):
             "main_python_file_uri": spark_job_config["main_job_path"],
             "python_file_uris": spark_job_config["python_file_uris"],
             "properties": {
-                "spark.jars.packages": spark_job_config["spark_jars_packages"],
+                "spark.jars.packages": ",".join(spark_job_config["spark_jars_packages"])
             },
             "args": [
                 "--metadata_gs_path", spark_job_config["metadata_gs_path"],
