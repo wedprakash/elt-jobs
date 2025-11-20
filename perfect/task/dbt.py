@@ -71,7 +71,7 @@ def run_dbt_commands(commands: list[str], project_dir: Path, profile_dir: Path) 
 def create_profiles_file(metadata) -> Path:
     root_profile_dir = Path(metadata["dbt"]["profile_directory"])
     os.makedirs(root_profile_dir, exist_ok=True)
-    profile_file = f"{metadata['pipeline_name']}.yml"
+    profile_file = "profiles.yml"
     profiles_path = root_profile_dir / profile_file
     snowflake_creds = Secret.load("snowflake-creds").get()
 
@@ -92,4 +92,4 @@ def create_profiles_file(metadata) -> Path:
             """
                 )
 
-    return profiles_path
+    return root_profile_dir
