@@ -1,0 +1,93 @@
+{
+  "name": "raw_yellow_tripdata",
+  "spark": {
+    "app_name": "ingest_yellow_tripdata",
+    "configs": {
+      "spark.hadoop.fs.s3a.impl": "org.apache.hadoop.fs.s3a.s3afilesystem",
+      "spark.hadoop.fs.s3a.path.style.access": "true",
+      "spark.hadoop.fs.s3a.aws.credentials.provider": "com.amazonaws.auth.defaultawscredentialsproviderchain"
+    }
+  },
+  "data": {
+    "format": "csv",
+    "input_path": "gs://etl-pipeline-trip-data/raw/",
+    "options": {
+      "header": "true",
+      "inferSchema": "false",
+      "delimiter": ","
+    },
+    "schema": {
+      "fields": [
+        {
+          "name": "vendor_id",
+          "type": "string"
+        },
+        {
+          "name": "pickup_datetime",
+          "type": "timestamp"
+        },
+        {
+          "name": "dropoff_datetime",
+          "type": "timestamp"
+        },
+        {
+          "name": "passenger_count",
+          "type": "integer"
+        },
+        {
+          "name": "trip_distance",
+          "type": "double"
+        },
+        {
+          "name": "rate_code",
+          "type": "string"
+        },
+        {
+          "name": "store_and_fwd_flag",
+          "type": "string"
+        },
+        {
+          "name": "pickup_location_id",
+          "type": "integer"
+        },
+        {
+          "name": "dropoff_location_id",
+          "type": "integer"
+        },
+        {
+          "name": "payment_type",
+          "type": "string"
+        },
+        {
+          "name": "fare_amount",
+          "type": "double"
+        },
+        {
+          "name": "tip_amount",
+          "type": "double"
+        },
+        {
+          "name": "tolls_amount",
+          "type": "double"
+        },
+        {
+          "name": "total_amount",
+          "type": "double"
+        }
+      ]
+    }
+  },
+  "sink": {
+    "snowflake": {
+      "secret_name": "projects/tidal-turbine-478616-f3/secrets/snowflake-credentials/versions/latest",
+      "output": {
+        "format": "snowflake",
+        "partition_count": 4,
+        "mode": "overwrite",
+        "options": {
+          "dbtable": "YELLOW_TAXI"
+        }
+      }
+    }
+  }
+}

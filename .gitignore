@@ -5,4 +5,7 @@ jars
 logs
 .DS_Store
 snowflake_credentials.json
+build
+dist
+spark_pipeline.egg-info
 

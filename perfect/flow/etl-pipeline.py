@@ -1,11 +1,13 @@
+import argparse
+
 from prefect import flow
 
-from perfect.task.dbt import build_dbt_project, run_dbt_commands
+from perfect.metadata.metadata_reader import read_metadata
+from perfect.task.dbt import build_dbt_project, run_dbt_commands, create_profiles_file
 from perfect.task.pyspark import trigger_dataproc_job
-from perfect.dbt_conf import DEFAULT_REPO_ZIP
 
 
-def dbt_flow(repo_zip_url: str = DEFAULT_REPO_ZIP) -> None:
+def dbt_flow(metadata) -> None:
     """Run the demo dbt project with Prefect using prefect-dbt integration.
 
     Steps executed:
@@ -20,19 +22,24 @@ def dbt_flow(repo_zip_url: str = DEFAULT_REPO_ZIP) -> None:
     Uses the modern prefect-dbt integration for enhanced observability and
     native dbt execution.
     """
-
+    profile_dir = create_profiles_file(metadata)
     project_dir = build_dbt_project()
 
     # dbt commands – executed sequentially using prefect-dbt integration
-    run_dbt_commands(["deps"], project_dir)
-    run_dbt_commands(["run"], project_dir)
-    run_dbt_commands(["test"], project_dir)
+    commands = metadata["dbt"]["commands"]
+    for command in commands:
+        run_dbt_commands([command], project_dir, profile_dir)
 
 
 @flow(name="elt_flow", log_prints=True)
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--metadata_file", required=True, help="Input GCS path")
+    args = parser.parse_args()
+    metadata_file = args.metadata_file
+    metadata = read_metadata(metadata_file)
     trigger_dataproc_job()
-    dbt_flow()
+    dbt_flow(metadata)
 
 
 if __name__ == "__main__":

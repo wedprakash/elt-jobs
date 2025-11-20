@@ -1,6 +1,10 @@
+import json
+
 from prefect_dbt import PrefectDbtRunner, PrefectDbtSettings
-from prefect import task
 from pathlib import Path
+from prefect import flow, task
+from prefect.blocks.system import Secret
+import os
 
 
 @task(retries=2, retry_delay_seconds=5, log_prints=True)
@@ -36,7 +40,7 @@ def build_dbt_project() -> Path:
 
 
 @task(retries=2, retry_delay_seconds=5, log_prints=True)
-def run_dbt_commands(commands: list[str], project_dir: Path) -> None:
+def run_dbt_commands(commands: list[str], project_dir: Path, profile_dir: Path) -> None:
     """Run dbt commands using the modern prefect-dbt integration.
 
     Uses PrefectDbtRunner which provides enhanced logging, failure handling,
@@ -50,7 +54,7 @@ def run_dbt_commands(commands: list[str], project_dir: Path) -> None:
     # Configure dbt settings to point to our project directory
     settings = PrefectDbtSettings(
         project_dir=str(project_dir),
-        profiles_dir=str(project_dir),  # Use project dir for profiles too
+        profiles_dir=str(profile_dir),
     )
 
     # Create runner and execute commands
@@ -61,3 +65,31 @@ def run_dbt_commands(commands: list[str], project_dir: Path) -> None:
         print(f"Executing: dbt {command}")
         runner.invoke(command.split())
         print(f"Completed: dbt {command}\n")
+
+
+@task(retries=2, retry_delay_seconds=5, log_prints=True)
+def create_profiles_file(metadata) -> Path:
+    root_profile_dir = Path(metadata["dbt"]["profile_directory"])
+    os.makedirs(root_profile_dir, exist_ok=True)
+    profile_file = f"{metadata['pipeline_name']}.yml"
+    profiles_path = root_profile_dir / profile_file
+    snowflake_creds = json.loads(Secret.load("snowflake-creds").get())
+
+    with open(profiles_path, "w") as f:
+        f.write(f"""
+            {metadata['pipeline_name']}:
+              target: prod
+              outputs:
+                prod:
+                  type: snowflake
+                  account: "{snowflake_creds['sfURL']}"
+                  user: "{snowflake_creds['sfUser']}"
+                  password: "{snowflake_creds['sfPassword']}"
+                  role: "{snowflake_creds['sfRole']}"
+                  warehouse: "{snowflake_creds['sfWarehouse']}"
+                  database: "{snowflake_creds['sfDatabase']}"
+                  schema: "{snowflake_creds['sfSchema']}"
+            """
+                )
+
+    return profiles_path

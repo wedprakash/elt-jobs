@@ -1,0 +1,41 @@
+{
+  "pipeline_name": "yellow_tripdata",
+  "dbt": {
+    "commands": [
+      "deps",
+      "run",
+      "test"
+    ],
+    "models": {
+      "raw": {
+        "table": "YELLOW_TAXI"
+      },
+      "stg": {
+        "table": "STG_YELLOW_TAXI"
+      },
+      "mart": {
+        "table": "FACT_YELLOW_TAXI"
+      }
+    },
+    "profile_directory": "/root/.dbt"
+  },
+  "spark_job": {
+    "main_job_path": "gs://etl-pipeline-trip-code/pyspark/ingest_data_source_to_snowflake.py",
+    "python_file_uris": [
+      "gs://etl-pipeline-trip-code/pyspark/deps/spark_pipeline-0.1.0-py3-none-any.whl"
+    ],
+    "spark_jars_packages": [
+      "net.snowflake:spark_pipeline-snowflake_2.12:3.1.5",
+      "net.snowflake:snowflake-jdbc:3.26.0"
+    ],
+    "metadata_gs_path": "gs://etl-pipeline-trip-code/metadata/yellow_tripdata.json",
+    "transformer": "YellowTripTransformer",
+    "dataproc": {
+      "project_id": "tidal-turbine-478616-f3",
+      "region": "us-central1",
+      "gcp_credentials": "gcp-creds-dataproc",
+      "api_endpoint": "us-central1-dataproc.googleapis.com:443",
+      "cluster_name": "cluster-a3a1"
+    }
+  }
+}
