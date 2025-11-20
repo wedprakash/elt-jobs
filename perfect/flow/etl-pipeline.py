@@ -32,11 +32,11 @@ def dbt_flow(metadata) -> None:
 
 
 @flow(name="elt_flow", log_prints=True)
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--metadata_file", required=True, help="Input GCS path")
-    args = parser.parse_args()
-    metadata_file = args.metadata_file
+def main(metadata_file):
+    # parser = argparse.ArgumentParser()
+    # parser.add_argument("--metadata_file", required=True, help="Input GCS path")
+    # args = parser.parse_args()
+    # metadata_file = args.metadata_file
     metadata = read_metadata(metadata_file)
     trigger_dataproc_job()
     dbt_flow(metadata)
