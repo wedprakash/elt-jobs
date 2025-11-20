@@ -25,9 +25,11 @@ def trigger_dataproc_job(metadata):
             "args": [
                 "--metadata_gs_path", spark_job_config["metadata_gs_path"],
                 "--transformer", spark_job_config["transformer"]
-            ],
-
+            ]
         },
+        "initialization_actions": [
+            {"executable_file": dataproc["init_action_script"]}
+        ]
     }
     submitted = client.submit_job(
         request={

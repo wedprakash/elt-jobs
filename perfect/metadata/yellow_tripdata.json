@@ -22,14 +22,10 @@
   "spark_job": {
     "main_job_path": "gs://etl-pipeline-trip-code/pyspark/ingest_data_source_to_snowflake.py",
     "python_file_uris": [
-      "gs://etl-pipeline-trip-code/pyspark/deps/spark_pipeline-0.1.0-py3-none-any.whl",
-      "gs://etl-pipeline-trip-code/pyspark/deps/requirements.txt"
+      "gs://etl-pipeline-trip-code/pyspark/deps/spark_pipeline-0.1.0-py3-none-any.whl"
     ],
     "properties": {
-      "spark.jars.packages": "net.snowflake:spark-snowflake_2.12:3.1.5,net.snowflake:snowflake-jdbc:3.26.0",
-      "spark.dataproc.python.env": "YARN",
-      "spark.yarn.appMasterEnv.PIP_PACKAGES": "-r requirements.txt",
-      "spark.executorEnv.PIP_PACKAGES": "-r requirements.txt"
+      "spark.jars.packages": "net.snowflake:spark-snowflake_2.12:3.1.5,net.snowflake:snowflake-jdbc:3.26.0"
     },
     "metadata_gs_path": "gs://etl-pipeline-trip-code/metadata/yellow_tripdata.json",
     "transformer": "YellowTripTransformer",
@@ -38,7 +34,8 @@
       "region": "us-central1",
       "gcp_credentials": "gcp-creds-dataproc",
       "api_endpoint": "us-central1-dataproc.googleapis.com:443",
-      "cluster_name": "cluster-a3a1"
+      "cluster_name": "cluster-a3a1",
+      "init_action_script": "gs://etl-pipeline-trip-code/pyspark/deps/shell_scripts/yellow_tripdata.sh"
     }
   }
 }
