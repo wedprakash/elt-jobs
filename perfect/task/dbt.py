@@ -73,7 +73,7 @@ def create_profiles_file(metadata) -> Path:
     os.makedirs(root_profile_dir, exist_ok=True)
     profile_file = f"{metadata['pipeline_name']}.yml"
     profiles_path = root_profile_dir / profile_file
-    snowflake_creds = json.loads(Secret.load("snowflake-creds").get())
+    snowflake_creds = Secret.load("snowflake-creds").get()
 
     with open(profiles_path, "w") as f:
         f.write(f"""
