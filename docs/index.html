@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELT Framework API Documentation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Use Inter font for clean, modern look */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 - dark background */
+        }
+    </style>
+</head>
+<body>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#6366f1', /* Indigo 500 */
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <div class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-xl bg-gray-900 shadow-2xl rounded-2xl p-6 sm:p-10 text-gray-200 border border-gray-700">
+            <header class="mb-8 text-center">
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-primary border-b border-gray-700 pb-3">ELT Framework API Documentation</h1>
+                <p class="text-gray-400 mt-2">Select a document to view configuration details and specifications.</p>
+            </header>
+
+            <ul class="space-y-4">
+                <!-- Link 1: Perfect Pipeline Documentation -->
+                <li class="group">
+                    <a href="./perfect_pipeline.html" class="flex items-center justify-between p-4 bg-gray-800 rounded-xl shadow-lg transition duration-200 hover:bg-primary hover:text-white transform hover:scale-[1.01]">
+                        <span class="font-semibold text-lg">Perfect Pipeline API Reference</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary group-hover:text-white transition duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                        </svg>
+                    </a>
+                </li>
+
+                <!-- Link 2: Spark Pipeline Documentation -->
+                <li class="group">
+                    <a href="./spark_pipeline.html" class="flex items-center justify-between p-4 bg-gray-800 rounded-xl shadow-lg transition duration-200 hover:bg-primary hover:text-white transform hover:scale-[1.01]">
+                        <span class="font-semibold text-lg">Spark Pipeline API Reference</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary group-hover:text-white transition duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                        </svg>
+                    </a>
+                </li>
+
+                <!-- Link 3: How to configure Perfect Metadata? -->
+                <li class="group">
+                    <a href="./perfect_metadata.html" class="flex items-center justify-between p-4 bg-gray-800 rounded-xl shadow-lg transition duration-200 hover:bg-primary hover:text-white transform hover:scale-[1.01]">
+                        <span class="font-semibold text-lg">How to Configure Prefect Metadata?</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary group-hover:text-white transition duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                        </svg>
+                    </a>
+                </li>
+
+                <!-- Link 4: How to configure Spark Metadata? -->
+                <li class="group">
+                    <a href="./spark_metadata.html" class="flex items-center justify-between p-4 bg-gray-800 rounded-xl shadow-lg transition duration-200 hover:bg-primary hover:text-white transform hover:scale-[1.01]">
+                        <span class="font-semibold text-lg">How to Configure Spark Metadata?</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary group-hover:text-white transition duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                        </svg>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

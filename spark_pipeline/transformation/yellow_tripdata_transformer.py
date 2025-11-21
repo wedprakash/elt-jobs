@@ -1,10 +1,34 @@
 from pyspark.sql.functions import to_timestamp, col, expr
 from spark_pipeline.transformation.base_transformer import BaseTransformer
-
+from pyspark.sql import DataFrame
 
 class YellowTripTransformer(BaseTransformer):
+    """
+    A concrete implementation of the BaseTransformer specifically designed for
+    processing the Yellow Taxi Trip Data (NYC TLC).
 
-    def transform(self, df):
+    This transformer performs essential data quality and feature engineering steps:
+    1. **Type Casting:** Converts raw string columns 'pickup_datetime' and
+       'dropoff_datetime' into proper PySpark TimestampType.
+    2. **Feature Engineering:** - Calculates 'trip_distance_km' by converting miles to kilometers (1 mile = 1.60934 km).
+        - Calculates 'duration_minutes' based on the difference between dropoff and pickup timestamps.
+    3. **Data Quality:** Filters out records where either the pickup or dropoff
+       timestamp is null after the casting operation.
+    """
+
+    def transform(self, df: DataFrame) -> DataFrame:
+        """
+        Applies the Yellow Trip data cleaning and feature engineering transformations.
+
+        Args:
+            df (DataFrame): The input DataFrame containing raw yellow trip records.
+                            Expected columns include 'pickup_datetime', 'dropoff_datetime',
+                            and 'trip_distance'.
+
+        Returns:
+            DataFrame: A cleaned DataFrame with new calculated columns
+                       ('trip_distance_km', 'duration_minutes').
+        """
         df = (
             df.withColumn("pickup_datetime", to_timestamp(col("pickup_datetime")))
                 .withColumn("dropoff_datetime", to_timestamp(col("dropoff_datetime")))

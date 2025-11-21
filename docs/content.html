@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purpose & Scope</title>
+    <style>
+        :root {
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --accent-color: #2563eb;
+            --code-bg: #1e293b;
+            --code-text: #e2e8f0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 3rem 4rem;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+        }
+
+        h1 { font-size: 2.25rem; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0; }
+        h2 { font-size: 1.75rem; margin-top: 3rem; margin-bottom: 1rem; }
+        h3 { font-size: 1.25rem; margin-top: 2rem; margin-bottom: 0.75rem; color: #334155; }
+        p { margin-bottom: 1.25rem; color: var(--text-secondary); }
+        ul { margin-bottom: 1.25rem; padding-left: 1.5rem; color: var(--text-secondary); }
+        li { margin-bottom: 0.5rem; }
+
+        .alert { padding: 1rem 1.25rem; border-radius: 6px; margin-bottom: 1.5rem; border-left: 4px solid; background-color: #eff6ff; border-color: var(--accent-color); }
+
+        @media (max-width: 768px) { body { padding: 2rem 1.5rem; } }
+    </style>
+</head>
+<body>
+
+    <h1>Purpose & Scope</h1>
+
+    <h2>Purpose</h2>
+    <p>The ELT framework is designed to standardize ELT pipeline development, enabling fast, configuration-driven pipelines with minimal coding. It also supports AI-assisted ELT development, allowing automated generation of pipeline components based on predefined metadata and templates.</p>
+
+    <h2>Scope</h2>
+    <p>The framework covers the following:</p>
+    <ul>
+        <li><strong>Data Extraction:</strong> Supports reading data from GCS and S3 in CSV, JSON, and Parquet formats.</li>
+        <li><strong>Transformation:</strong>
+            <ul>
+                <li><strong>Spark:</strong> Handles raw data loading and transformations.</li>
+                <li><strong>dbt:</strong>
+                    <ul>
+                        <li><strong>STG (Staging):</strong> Performs initial data cleaning and quality checks.</li>
+                        <li><strong>MART:</strong> Generates metrics and aggregates for analytics.</li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+        <li><strong>Loading into Snowflake:</strong> Data is loaded into RAW, STG, and MART layers.</li>
+        <li><strong>Orchestration:</strong> Managed via Prefect, which handles task dependencies and workflow execution.</li>
+    </ul>
+
+    <h2>Limitations / Out of Scope</h2>
+    <ul>
+        <li>Real-time streaming pipelines are not supported; only batch ELT pipelines are handled.</li>
+        <li>Advanced monitoring or alerting outside Prefect’s capabilities is not included.</li>
+        <li>Any transformation logic not covered by Spark or dbt templates must be manually implemented.</li>
+    </ul>
+
+    <hr style="border: 0; height: 1px; background: #e2e8f0; margin: 3rem 0;">
+
+    <h2>Architecture</h2>
+    <p>The ELT framework follows a modular, batch-oriented architecture designed for standardized, configuration-driven pipelines. The flow of data and components involved are described below:</p>
+
+
+
+    <h3>Data Sources</h3>
+    <p>Raw data lands in GCS or S3 in JSON, Parquet, or CSV formats. Each source has its own dedicated pipeline.</p>
+
+    <h3>Spark Transformation Layer</h3>
+    <ul>
+        <li>Spark reads raw data from the source locations.</li>
+        <li>It performs initial transformations and writes the processed data into the RAW layer in Snowflake.</li>
+    </ul>
+
+    <h3>dbt Transformation Layer</h3>
+    <p>dbt manages further transformations using three types of models:</p>
+    <ul>
+        <li><strong>Source Models:</strong> Read data directly from the RAW layer in Snowflake.</li>
+        <li><strong>Staging (STG) Models:</strong> Take data from Source models, perform data validation and quality checks, and write the results to the STG layer in Snowflake.</li>
+        <li><strong>Mart Models:</strong> Take data from the STG layer, apply business-specific transformations, and write the output to the MART layer, which is the final destination for analytics and reporting.</li>
+    </ul>
+
+    <h3>Orchestration Layer (Prefect)</h3>
+    <ul>
+        <li>Prefect orchestrates all pipelines and ensures task dependencies, scheduling, and workflow execution.</li>
+        <li>Each source dataset has its dedicated Prefect pipeline.</li>
+        <li>For any new source, a new pipeline must be configured, following the same orchestration structure.</li>
+    </ul>
+
+    <h3>Supporting Components</h3>
+    <ul>
+        <li><strong>Metadata Files:</strong> Contain pipeline-specific configurations, schedules, and transformation rules.</li>
+        <li><strong>AI Assistance:</strong> Can be used to auto-generate pipeline templates, Spark scripts, and dbt models based on metadata.</li>
+    </ul>
+
+    <div class="alert">
+        <strong>Summary:</strong> The framework enforces a clear separation of layers (RAW → STG → MART), ensures data quality via dbt staging models, and provides config-driven orchestration through Prefect. This structure allows rapid onboarding of new data sources with minimal coding effort.
+    </div>
+
+</body>
+</html>

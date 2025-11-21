@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ETL Pipeline Configuration Specification</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Use Inter font for clean, modern look */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+        }
+        /* Custom styling for tables */
+        .config-table th, .config-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #334155; /* Slate 700 */
+            text-align: left;
+        }
+        .config-table th {
+            background-color: #1e293b; /* Slate 800 */
+            font-weight: 600;
+        }
+        .config-table tr:last-child td {
+            border-bottom: none;
+        }
+        /* Custom style for JSON code blocks */
+        .code-block {
+            background-color: #1e293b; /* Slate 800 */
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            color: #f8fafc; /* Slate 50 */
+            font-family: monospace;
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#6366f1', /* Indigo 500 */
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <div class="min-h-screen p-4 sm:p-8 flex justify-center">
+        <main class="w-full max-w-4xl bg-gray-900 shadow-2xl rounded-xl p-6 sm:p-10 text-gray-200">
+            <header class="mb-8 border-b border-primary pb-4">
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-primary">ETL Pipeline Configuration Specification</h1>
+                <p class="mt-2 text-lg text-gray-400">
+                    This document describes the JSON-based configuration format used for defining Spark ingestion jobs in the ETL framework, covering **Spark settings**, **input data format**, **schema**, and **Snowflake output behavior**.
+                </p>
+            </header>
+
+            <section class="space-y-10">
+
+                <!-- 1. Overview -->
+                <div class="config-section">
+                    <h2 class="text-2xl font-semibold text-white mb-4 border-l-4 border-primary pl-3">1. Overview</h2>
+                    <p class="text-gray-400 mb-6">A configuration file defines the behavior of a single Spark ingestion job and is structured into three main sections:</p>
+
+                    <div class="overflow-x-auto rounded-lg shadow-md mb-6">
+                        <table class="config-table w-full text-sm">
+                            <thead class="text-xs uppercase text-gray-400">
+                                <tr>
+                                    <th scope="col">Section</th>
+                                    <th scope="col" class="w-2/3">Purpose</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="hover:bg-gray-800 transition duration-150">
+                                    <td class="font-medium text-white">`spark`</td>
+                                    <td>Defines Spark application name and runtime configurations.</td>
+                                </tr>
+                                <tr class="hover:bg-gray-800 transition duration-150">
+                                    <td class="font-medium text-white">`data`</td>
+                                    <td>Defines the source type and parameters for reading input data.</td>
+                                </tr>
+                                <tr class="hover:bg-gray-800 transition duration-150">
+                                    <td class="font-medium text-white">`sink`</td>
+                                    <td>Defines the destination and write behavior for processed data.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p class="text-gray-400 mb-3">Example file structure:</p>
+                    <pre class="code-block"><code class="language-json">{
+  "name": "raw_yellow_tripdata",
+  "spark": { ... },
+  "data": { ... },
+  "sink": { ... }
+}</code></pre>
+                    [Image of ETL flow diagram]
+                </div>
+
+                <!-- 2. Spark Configuration -->
+                <div class="config-section pt-4">
+                    <h2 class="text-2xl font-semibold text-white mb-4 border-l-4 border-primary pl-3">2. Spark Configuration (`spark`)</h2>
+
+                    <h3 class="text-xl font-medium text-white mt-6 mb-3">2.1 `app_name`</h3>
+                    <p class="text-gray-400 mb-3">Human-readable name displayed in the Spark UI.</p>
+                    <pre class="code-block"><code class="language-json">"app_name": "ingest_yellow_tripdata"</code></pre>
+
+                    <h3 class="text-xl font-medium text-white mt-6 mb-3">2.2 `configs`</h3>
+                    <p class="text-gray-400 mb-3">A dictionary of Spark configurations applied directly using <code class="bg-gray-700 p-1 rounded">SparkSession.builder.config(key, value)</code>. Used for external connectivity (GCS/S3/Snowflake) and session-level settings.</p>
+                    <ul class="list-disc list-inside ml-4 text-gray-400 mb-3">
+                        <li>Keys must be valid Spark configuration keys.</li>
+                        <li>Values must be strings.</li>
+                    </ul>
+                    <pre class="code-block"><code class="language-json">"configs": {
+  "spark.hadoop.fs.s3a.impl": "org.apache.hadoop.fs.s3a.S3AFileSystem",
+  "spark.hadoop.fs.s3a.path.style.access": "true",
+  "spark.hadoop.fs.s3a.aws.credentials.provider": "com.amazonaws.auth.DefaultAWSCredentialsProviderChain"
+}</code></pre>
+                </div>
+
+                <!-- 3. Input Data Configuration -->
+                <div class="config-section pt-4">
+                    <h2 class="text-2xl font-semibold text-white mb-4 border-l-4 border-primary pl-3">3. Input Data Configuration (`data`)</h2>
+                    <p class="text-gray-400 mb-4">This section defines how input files should be read by Spark.</p>
+
+                    <h3 class="text-xl font-medium text-white mt-6 mb-3">3.1 `format`</h3>
+                    <p class="text-gray-400 mb-3">Supported formats: <code class="bg-gray-700 p-1 rounded">csv</code>, <code class="bg-gray-700 p-1 rounded">json</code>, <code class="bg-gray-700 p-1 rounded">parquet</code>.</p>
+                    <pre class="code-block"><code class="language-json">"format": "csv"</code></pre>
+
+                    <h3 class="text-xl font-medium text-white mt-6 mb-3">3.2 `input_path`</h3>
+                    <p class="text-gray-400 mb-3">Path to raw input files. Supports GCS (`gs://`), S3 (`s3://`), and local filesystem paths.</p>
+                    <pre class="code-block"><code class="language-json">"input_path": "gs://etl-pipeline-trip-data/raw/"</code></pre>
+
+                    <h3 class="text-xl font-medium text-white mt-6 mb-3">3.3 `options`</h3>
+                    <p class="text-gray-400 mb-3">Options passed directly to <code class="bg-gray-700 p-1 rounded">spark.read.option(key, value)</code>. All values must be strings and must be appropriate for the specified `format`.</p>
+                    <pre class="code-block"><code class="language-json">"options": {
+  "header": "true",
+  "inferSchema": "false",
+  "delimiter": ","
+}</code></pre>
+
+                    <h3 class="text-xl font-medium text-white mt-6 mb-3">3.4 `schema`</h3>
+                    <p class="text-gray-400 mb-3">Explicit schema provided using Spark-compatible types.</p>
+                    <p class="font-medium text-white mb-2">Allowed types:</p>
+                    <ul class="list-disc list-inside ml-4 text-gray-400 mb-3">
+                        <li><code class="bg-gray-700 p-1 rounded">string</code>, <code class="bg-gray-700 p-1 rounded">integer</code>, <code class="bg-gray-700 p-1 rounded">double</code>, <code class="bg-gray-700 p-1 rounded">timestamp</code>, <code class="bg-gray-700 p-1 rounded">long</code>, <code class="bg-gray-700 p-1 rounded">boolean</code></li>
+                    </ul>
+                    <pre class="code-block"><code class="language-json">"schema": {
+  "fields": [
+    { "name": "vendor_id", "type": "string" },
+    { "name": "pickup_datetime", "type": "timestamp" }
+  ]
+}</code></pre>
+                </div>
+
+                <!-- 4. Sink Configuration -->
+                <div class="config-section pt-4">
+                    <h2 class="text-2xl font-semibold text-white mb-4 border-l-4 border-primary pl-3">4. Sink Configuration (`sink`)</h2>
+                    <p class="text-gray-400 mb-4">Defines the output destination for transformed data. **Currently supported sink: Snowflake**.</p>
+                    <pre class="code-block"><code class="language-json">"sink": {
+  "snowflake": { ... }
+}</code></pre>
+
+
+                    <h3 class="text-xl font-medium text-white mt-6 mb-3">4.1 Snowflake Credentials (`secret_name`)</h3>
+                    <p class="text-gray-400 mb-3">The resource path to credentials stored in **Google Secret Manager**. The ETL framework automatically loads and merges these into the Snowflake connector options.</p>
+                    <pre class="code-block"><code class="language-json">"secret_name": "projects/&lt;project&gt;/secrets/snowflake-creds/versions/latest"</code></pre>
+                    <ul class="list-disc list-inside ml-4 text-gray-400 mb-3">
+                        <li>Must be a valid Secret Manager resource path.</li>
+                    </ul>
+
+                    <h3 class="text-xl font-medium text-white mt-6 mb-3">4.2 Output Configuration (`output`)</h3>
+                    <p class="text-gray-400 mb-3">Controls how Spark writes data to the Snowflake destination.</p>
+                    <pre class="code-block"><code class="language-json">"output": {
+  "format": "snowflake",
+  "partition_count": 4,
+  "mode": "overwrite",
+  "options": {
+    "dbtable": "YELLOW_TAXI"
+  }
+}</code></pre>
+
+                    <h4 class="text-lg font-medium text-primary mt-4">4.2.1 `format`</h4>
+                    <p class="text-gray-400 mb-3">Must always be <code class="bg-gray-700 p-1 rounded">"snowflake"</code> for this sink.</p>
+
+                    <h4 class="text-lg font-medium text-primary mt-4">4.2.2 `partition_count`</h4>
+                    <p class="text-gray-400 mb-3">Applied using <code class="bg-gray-700 p-1 rounded">df.repartition(partition_count)</code> before writing.</p>
+
+                    <h4 class="text-lg font-medium text-primary mt-4">4.2.3 `mode`</h4>
+                    <p class="text-gray-400 mb-3">Valid write modes: <code class="bg-gray-700 p-1 rounded">overwrite</code>, <code class="bg-gray-700 p-1 rounded">append</code>, <code class="bg-gray-700 p-1 rounded">ignore</code>, or <code class="bg-gray-700 p-1 rounded">error</code>.</p>
+
+                    <h4 class="text-lg font-medium text-primary mt-4">4.2.4 `options`</h4>
+                    <p class="text-gray-400 mb-3">Dynamic Snowflake write options passed via <code class="bg-gray-700 p-1 rounded">.write.format("snowflake").options(**options)</code>.</p>
+                    <ul class="list-disc list-inside ml-4 text-gray-400">
+                        <li>Supported keys include: `dbtable` (required), `schema` (optional), `database` (optional), plus any additional Snowflake connector options.</li>
+                    </ul>
+                </div>
+
+                <!-- 5. Rules & Best Practices -->
+                <section class="mt-10 pt-4 border-t border-gray-700">
+                    <h2 class="text-2xl font-semibold text-white mb-4 border-l-4 border-primary pl-3">5. Rules & Best Practices</h2>
+
+                    <h3 class="text-xl font-medium text-white mt-6 mb-3">General Rules</h3>
+                    <ul class="list-disc list-inside ml-4 text-gray-400 space-y-1">
+                        <li>All keys must be lowercase with underscores.</li>
+                        <li>Only strings, numbers, lists, and objects are allowed.</li>
+                        <li>No Python objects or comments allowed in the JSON.</li>
+                    </ul>
+
+                    <h3 class="text-xl font-medium text-white mt-6 mb-3">Input Data Rules</h3>
+                    <ul class="list-disc list-inside ml-4 text-gray-400 space-y-1">
+                        <li>Schema field types must match valid Spark SQL types.</li>
+                        <li>Data options must match the input data format.</li>
+                    </ul>
+
+                    <h3 class="text-xl font-medium text-white mt-6 mb-3">Snowflake Rules</h3>
+                    <ul class="list-disc list-inside ml-4 text-gray-400 space-y-1">
+                        <li>The `dbtable` option in `sink.output.options` is mandatory.</li>
+                        <li>Credentials must only be loaded from Google Secret Manager.</li>
+                    </ul>
+
+                    <h3 class="text-xl font-medium text-white mt-6 mb-3">Extensibility</h3>
+                    <p class="text-gray-400 mb-3">This structure allows new sinks to be added later by introducing new top-level keys under `sink`:</p>
+                    <pre class="code-block"><code class="language-json">"sink": {
+  "bigquery": { ... },
+  "snowflake": { ... }
+}</code></pre>
+                </section>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

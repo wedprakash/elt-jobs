@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Building a New Pipeline - Documentation</title>
+    <style>
+        :root {
+            --primary-color: #2563eb; /* Blue */
+            --sidebar-bg: #f8fafc;
+            --text-color: #334155;
+            --heading-color: #0f172a;
+            --code-bg: #1e293b;
+            --code-text: #e2e8f0;
+            --border-color: #e2e8f0;
+            --alert-bg: #fef2f2;
+            --alert-border: #ef4444;
+            --note-bg: #eff6ff;
+            --note-border: #3b82f6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Navigation */
+        nav {
+            width: 300px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        nav h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            margin-bottom: 1rem;
+        }
+
+        nav ul {
+            list-style: none;
+        }
+
+        nav li {
+            margin-bottom: 0.75rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-size: 0.95rem;
+            transition: color 0.2s;
+            display: block;
+            padding: 0.5rem;
+            border-radius: 4px;
+        }
+
+        nav a:hover {
+            background-color: #e2e8f0;
+            color: var(--primary-color);
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            padding: 3rem 4rem;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 2.5rem;
+            color: var(--heading-color);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: var(--heading-color);
+            margin-top: 3rem;
+            margin-bottom: 1rem;
+            scroll-margin-top: 2rem; /* For sticky header spacing if needed */
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            color: var(--heading-color);
+            margin-top: 2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        ul {
+            margin-bottom: 1rem;
+            padding-left: 1.5rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Code Blocks */
+        pre {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 1.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: "Menlo", "Monaco", "Consolas", monospace;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #334155;
+        }
+
+        code {
+            font-family: "Menlo", "Monaco", "Consolas", monospace;
+        }
+
+        /* Inline Code */
+        p code, li code {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.9em;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Alert/Callout Boxes */
+        .alert {
+            background-color: var(--alert-bg);
+            border-left: 4px solid var(--alert-border);
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .alert h4 {
+            color: #991b1b;
+            margin-bottom: 0.5rem;
+        }
+
+        .note {
+            background-color: var(--note-bg);
+            border-left: 4px solid var(--note-border);
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0 4px 4px 0;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+        }
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 0.75rem;
+            text-align: left;
+        }
+        th {
+            background-color: #f1f5f9;
+        }
+
+        /* Directory Tree styling simulation */
+        .tree-structure {
+            font-family: monospace;
+            white-space: pre;
+            color: #475569;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+                overflow: auto;
+            }
+            nav {
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                padding: 1rem;
+            }
+            main {
+                padding: 2rem 1.5rem;
+                overflow: visible;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <h3>Contents</h3>
+        <ul>
+            <li><a href="#step1">Step 1: Analyze & Metadata</a></li>
+            <li><a href="#step2">Step 2: Spark Transformation</a></li>
+            <li><a href="#step3">Step 3: Set Up dbt Project</a></li>
+            <li><a href="#step4">Step 4: Perfect Orchestration</a></li>
+            <li><a href="#step5">Step 5: Deployment Process</a></li>
+            <li><a href="#step6">Step 6: Scheduling</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <div class="container">
+            <h1>Building a New Pipeline</h1>
+            <p>Step-by-step guide to implementing a new ELT pipeline.</p>
+
+            <section id="step1">
+                <h2>Step 1: Analyze Requirement and Define Metadata</h2>
+                <p>Before developing a new pipeline, the raw data and business requirements must be analyzed to ensure the framework is suitable for implementation. Once confirmed, a new pipeline is initialized with the following steps:</p>
+
+                <h3>1. Decide Pipeline Name</h3>
+                <p>Choose a project name that reflects the data source or business context.</p>
+                <p>Example: For New York City yellow taxi trip data, use:</p>
+                <pre>nyc_yellow_tripdata</pre>
+
+                <h3>2. Create Metadata Configuration File</h3>
+                <p>For each new pipeline, a JSON configuration file must be created in the <code>metadata/</code> folder.</p>
+                <p>The file name should match the project name:</p>
+                <pre>metadata/nyc_yellow_tripdata.json</pre>
+
+                <h3>3. Metadata File Structure</h3>
+                <p>The configuration file contains three main sections: <code>spark</code>, <code>data</code>, and <code>sink</code>.</p>
+                <pre>{
+  "name": "raw_yellow_tripdata",
+  "spark": {
+    "app_name": "ingest_yellow_tripdata",
+    "configs": {
+      "spark.hadoop.fs.s3a.impl": "org.apache.hadoop.fs.s3a.s3afilesystem",
+      "spark.hadoop.fs.s3a.path.style.access": "true",
+      "spark.hadoop.fs.s3a.aws.credentials.provider": "com.amazonaws.auth.defaultawscredentialsproviderchain"
+    }
+  },
+  "data": {
+    "format": "csv",
+    "input_path": "gs://etl-pipeline-trip-data/raw/",
+    "options": {
+      "header": "true",
+      "inferSchema": "false",
+      "delimiter": ","
+    },
+    "schema": {
+      "fields": [
+        { "name": "vendor_id", "type": "string" },
+        { "name": "pickup_datetime", "type": "timestamp" },
+        { "name": "dropoff_datetime", "type": "timestamp" },
+        { "name": "passenger_count", "type": "integer" },
+        { "name": "trip_distance", "type": "double" }
+        // ... additional fields
+      ]
+    }
+  },
+  "sink": {
+    "snowflake": {
+      "secret_name": "projects/tidal-turbine-478616-f3/secrets/snowflake-credentials/versions/latest",
+      "output": {
+        "format": "snowflake",
+        "partition_count": 4,
+        "mode": "overwrite",
+        "options": {
+          "dbtable": "YELLOW_TAXI"
+        }
+      }
+    }
+  }
+}</pre>
+            </section>
+
+            <hr>
+
+            <section id="step2">
+                <h2>Step 2 — Implement the Transformation Logic in Spark</h2>
+                <p>Once the transformation requirements for the new pipeline have been identified, the next step is to implement the transformation code inside the Spark layer of the framework.</p>
+
+                <h3>2.1 Choose/Create Transformer File</h3>
+                <p>For every new project or data source, a corresponding transformer file must be created under:</p>
+                <p><code>spark_pipeline/transformation/&lt;project_name&gt;_transformer.py</code></p>
+                <p>The file name must follow the pattern: <code>&lt;project_name&gt;_transformer.py</code></p>
+                <p>Examples:</p>
+                <ul>
+                    <li><code>yellow_trip_transformer.py</code></li>
+                    <li><code>sales_data_transformer.py</code></li>
+                </ul>
+
+                <h3>2.2 Implement Transformer Class</h3>
+                <p>Inside this file, the developer must define a class using CamelCase, representing the project name.</p>
+                <p>The class must:</p>
+                <ul>
+                    <li>Extend <code>BaseTransformer</code></li>
+                    <li>Implement the required method <code>transform(self, df)</code></li>
+                    <li>Accept a Spark DataFrame as input</li>
+                    <li>Return a Spark DataFrame as output</li>
+                </ul>
+                <p>Only the transformation logic is implemented here. Reading from source and writing to Snowflake is handled by the framework automatically.</p>
+
+                <p><strong>Example structure (not generic — this is the exact expected pattern):</strong></p>
+                <pre>from spark_pipeline.transformation.base_transformer import BaseTransformer
+
+class YellowTripTransformer(BaseTransformer):
+
+    def transform(self, df):
+        # developer writes ONLY transformation logic here
+        # must return a DataFrame
+        return df</pre>
+
+                <h3>2.3 Register the Transformer</h3>
+                <p>Every transformer must be registered so that the framework can discover it dynamically. Register the new class inside:</p>
+                <p><code>spark_pipeline/transformation/registry.py</code></p>
+                <p>Use the following pattern:</p>
+                <pre>from spark_pipeline.transformation.registry import TransformerFactory
+from spark_pipeline.transformation.yellow_trip_transformer import YellowTripTransformer
+
+TransformerFactory.register("YellowTripTransformer", YellowTripTransformer)</pre>
+                <p>The string key must match exactly what will be referenced later in the Prefect metadata config (covered in the Prefect section).</p>
+            </section>
+
+            <hr>
+
+            <section id="step3">
+                <h2>Step 3 — Set Up the dbt Project</h2>
+                <p>After completing the Spark configuration, the next step is to create and configure the dbt portion of the pipeline. Each new data pipeline requires its own dbt project inside the <code>dbt_project</code> directory.</p>
+
+
+[Image of dbt project structure diagram]
+
+
+                <h3>3.1 Create a New dbt Project</h3>
+                <p>Inside the <code>dbt_project</code> folder, run:</p>
+                <pre>dbt init &lt;project_name&gt;</pre>
+                <p>Example: <code>dbt init nyc_yellow_tripdata</code></p>
+                <div class="note">
+                    <p>During initialization, you will be prompted for the following:</p>
+                    <ul>
+                        <li><strong>Which database?</strong> Choose: 1 (snowflake)</li>
+                        <li><strong>Snowflake credentials:</strong> Enter dummy values (these will be replaced later using Prefect secrets).</li>
+                        <li><strong>Threads:</strong> Enter: 1</li>
+                    </ul>
+                </div>
+                <p>This will create a new folder:</p>
+                <div class="tree-structure">
+dbt_project/
+└── nyc_yellow_tripdata/
+    ├── analyses/
+    ├── macros/
+    ├── models/
+    ├── seeds/
+    ├── snapshots/
+    ├── tests/
+    ├── .gitignore
+    ├── dbt_project.yml
+    └── README.md</div>
+
+                <h3>3.2 Organize the Models Folder</h3>
+                <p>Inside the generated project folder, update the structure:</p>
+                <p>Create three folders inside models:</p>
+                <div class="tree-structure">
+models/
+  source/
+  staging/
+  mart/</div>
+                <p>Remove the default example models folder created by dbt.</p>
+
+                <h3>3.3 Update dbt_project.yml</h3>
+                <p>Open the generated <code>dbt_project.yml</code> and verify/update two key configurations:</p>
+
+                <p><strong>1. Profile Name</strong></p>
+                <p>It should match your project name: <code>profile: "yellow_tripdata"</code> (Replace with actual &lt;project_name&gt;.)</p>
+
+                <p><strong>2. Schema and Materialization Settings</strong></p>
+                <p>Append the following configuration to the bottom:</p>
+                <pre>models:
+  taxi_project:
+    staging:
+      +schema: STG
+      +materialized: table
+    marts:
+      +schema: MART
+      +materialized: table</pre>
+                <p>You can replace <code>taxi_project</code> with your actual project name.</p>
+
+                <h3>3.4 Configure Packages</h3>
+                <p>Open <code>packages.yml</code> and include any required packages for validation.</p>
+                <pre>packages:
+  - package: dbt-labs/dbt_utils
+    version: ">=0.9.0"</pre>
+                <p>Run: <code>dbt deps</code></p>
+
+                <h3 style="margin-top: 3rem; border-bottom: 1px solid #ddd;">Developing dbt Models (Source, Staging, Mart)</h3>
+                <p>Once the dbt configuration is complete, the next step is to build the dbt models for source, staging, and mart layers. These models define how Snowflake RAW data is read, transformed, validated, and finally represented in the MART layer.</p>
+
+                <div class="alert">
+                    <h4>Important Note</h4>
+                    <p>🚨 The SQL and YAML snippets below are only examples. 🚨</p>
+                    <p>They demonstrate the structure, not the exact logic. For a new project, you must replace database names, schema names, table names, columns, and tests based on your business requirements. These examples should not be copied as-is into production.</p>
+                </div>
+
+                <h4>1. Source Model</h4>
+                <p>Inside: <code>dbt_project/&lt;project_name&gt;/models/source/</code></p>
+                <p>Create: <code>source_&lt;project_name&gt;.yml</code></p>
+                <pre>version: 2
+
+sources:
+  - name: raw
+    database: NYC_TAXI
+    schema: TAXI_RAW
+    tables:
+      - name: yellow_taxi</pre>
+
+                <h4>2. Staging Layer</h4>
+                <p><strong>Staging SQL Model</strong></p>
+                <p>Example file: <code>dbt_project/&lt;project_name&gt;/models/staging/stg_&lt;project_name&gt;.sql</code></p>
+                <pre>with source as (
+    select * from {{ source('raw', 'yellow_taxi') }}
+)
+
+select
+    vendor_id,
+    pickup_datetime,
+    dropoff_datetime,
+    -- ... other columns
+    total_amount
+from source
+where pickup_datetime is not null
+  and dropoff_datetime is not null</pre>
+
+                <p><strong>Staging YAML Tests</strong></p>
+                <p>Example: <code>dbt_project/&lt;project_name&gt;/models/staging/stg_&lt;project_name&gt;.yml</code></p>
+                <pre>version: 2
+
+models:
+  - name: stg_yellow_tripdata
+    database: NYC_TAXI
+    schema: STG
+    columns:
+      - name: pickup_datetime
+        tests:
+          - not_null</pre>
+
+                <h4>3. Mart Layer</h4>
+                <p><strong>Mart SQL Model</strong></p>
+                <p>Create: <code>dbt_project/&lt;project_name&gt;/models/marts/fact_&lt;project_name&gt;.sql</code></p>
+                <pre>with trips as (
+    select * from {{ ref('stg_yellow_tripdata') }}
+)
+
+select
+    vendor_id,
+    pickup_datetime,
+    -- derived metrics
+    case when duration_minutes > 0 then trip_distance_km / (duration_minutes/60.0) end as avg_speed_kmph
+from trips</pre>
+
+                <p><strong>Mart YAML Tests</strong></p>
+                <p>Example: <code>dbt_project/&lt;project_name&gt;/models/marts/fact_&lt;project_name&gt;.yml</code></p>
+                <pre>version: 2
+
+models:
+  - name: fact_trips
+    database: NYC_TAXI
+    schema: MART
+    columns:
+      - name: avg_speed_kmph
+        tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0</pre>
+
+                <div class="note">
+                    <p><strong>Additional Note:</strong> There can be multiple staging tables and multiple mart tables depending on business requirements. SQL models and YAML files can be expanded freely based on the requirement.</p>
+                </div>
+            </section>
+
+            <hr>
+
+            <section id="step4">
+                <h2>Step 4 — Configure Perfect Orchestration for the Complete Pipeline</h2>
+                <p>The entire data pipeline (Extract → Load → Transform) is orchestrated using Perfect Cloud. Perfect acts as the orchestration layer and connects three key processes.</p>
+
+
+                <h3>Main Orchestration Flow Components</h3>
+                <p>There are two top-level tasks and one sub-flow:</p>
+                <ul>
+                    <li><strong>trigger_dataproc_job:</strong> Submits a PySpark ingestion + transformation job to Dataproc. This handles the Extract + Load stages.</li>
+                    <li><strong>dbt_flow:</strong> Handles the Transform layer using DBT.</li>
+                </ul>
+                <p>Inside <code>dbt_flow</code>, Perfect executes three sub-tasks: <code>build_dbt_project</code>, <code>create_profile_file</code>, <code>run_dbt_command</code>.</p>
+
+                <h3>4.1 — Create Perfect Metadata Configuration</h3>
+                <p>Create a new metadata JSON file under: <code>perfect_pipeline/metadata/</code></p>
+                <p>Recommended name: <code>&lt;project_name&gt;_perfect_metadata.json</code></p>
+
+                <p><strong>📌 Sample perfect_metadata.json</strong></p>
+                <pre>{
+  "pipeline_name": "yellow_tripdata",
+  "dbt": {
+    "commands": ["deps", "run", "test"],
+    "profile_directory": "/root/.dbt"
+  },
+  "spark_job": {
+    "main_job_path": "gs://etl-pipeline-trip-code/pyspark/ingest_data_source_to_snowflake.py",
+    "python_file_uris": [
+      "gs://etl-pipeline-trip-code/pyspark/deps/spark_pipeline-0.1.0-py3-none-any.whl"
+    ],
+    "properties": {
+      "spark.jars.packages": "net.snowflake:spark-snowflake_2.12:3.1.5,net.snowflake:snowflake-jdbc:3.26.0"
+    },
+    "metadata_gs_path": "gs://etl-pipeline-trip-code/metadata/yellow_tripdata.json",
+    "transformer": "YellowTripTransformer",
+    "dataproc": {
+      "project_id": "tidal-turbine-478616-f3",
+      "region": "us-central1",
+      "gcp_credentials": "gcp-creds-dataproc",
+      "api_endpoint": "us-central1-dataproc.googleapis.com:443",
+      "cluster_name": "cluster-d3ee"
+    }
+  }
+}</pre>
+
+                <h3>4.2 — Create Perfect Flow File</h3>
+                <p>Create a new flow in: <code>perfect_pipeline/flow/&lt;project_name&gt;.py</code></p>
+                <p><strong>📌 Example Perfect Flow File</strong></p>
+                <pre>from prefect import flow
+
+from perfect_pipeline.metadata.metadata_reader import read_metadata
+from perfect_pipeline.task.dbt import dbt_flow
+from perfect_pipeline.task.pyspark import trigger_dataproc_job
+
+
+@flow(name="elt_flow", log_prints=True)
+def main(metadata_file="perfect/metadata/yellow_tripdata.json"):
+    """
+    The main flow for the Extract, Load, and Transform (ELT) pipeline.
+    """
+    metadata = read_metadata(metadata_file)
+    trigger_dataproc_job(metadata)
+    dbt_flow(metadata)
+
+
+if __name__ == "__main__":
+    main()</pre>
+                <p>You only need to update the <code>metadata_file</code> parameter to point to your actual JSON file.</p>
+            </section>
+
+            <hr>
+
+            <section id="step5">
+                <h2>Step 5 — Deployment Process</h2>
+                <p>Once development and configuration are completed, the next step is to deploy the pipeline so it becomes operational in Perfect Cloud. Deployment follows a GitOps workflow.</p>
+
+                <h3>5.1 — Commit Your Changes to Git</h3>
+                <p><strong>1. Ensure that dependency changes are updated:</strong></p>
+                <p>If you added any new Python package, update: <code>shell_scripts/dataproc_dependencies/dependencies.sh</code></p>
+
+                <p><strong>2. Push your Spark and Perfect pipeline changes:</strong></p>
+                <pre>git add .
+git commit -m "Added new pipeline for &lt;project_name&gt;"
+git push origin &lt;branch&gt;</pre>
+
+                <h3>5.2 — Create a Merge Request (MR)</h3>
+                <p>Raise a Merge Request (MR) for review. Senior developers will validate transformer logic, metadata structure, and naming conventions. After approval, merge the MR.</p>
+
+                <h3>5.3 — Git CI Pipeline Will Auto-Execute After Merge</h3>
+
+
+[Image of Git CI/CD workflow diagram]
+
+                <p>Once merged to main, CI/CD is triggered automatically. The pipeline performs the following steps:</p>
+                <ol>
+                    <li><strong>Copies the Main PySpark Job to GCS</strong></li>
+                    <li><strong>Copies Newly Created Spark Metadata JSON to GCS</strong></li>
+                    <li><strong>Redeploys Dataproc Cluster</strong> (if dependencies.sh changed)</li>
+                    <li><strong>Builds Spark Pipeline Python Wheel</strong> and uploads to GCS</li>
+                    <li><strong>Deploys the New Perfect Pipeline to Perfect Cloud</strong> using:
+                        <pre>uvx prefect-cloud deploy perfect/flow/&lt;project_name&gt;.py:main \
+  --name etl-pipeline \
+  --from https://github.com/wedprakash/elt-jobs \
+  --with-requirements perfect/requirements_perfect.txt</pre>
+                    </li>
+                </ol>
+            </section>
+
+            <hr>
+
+            <section id="step6">
+                <h2>Step 6 — Scheduling the Pipeline</h2>
+                <p>Pipeline execution is fully managed through Prefect Cloud scheduling, controlled via configuration stored in the Perfect metadata JSON file.</p>
+
+                <h3>6.1 — Scheduling Configuration in Metadata</h3>
+                <p>When creating a new pipeline, the developer must configure the cron schedule inside <code>perfect_pipeline/metadata/&lt;project_name&gt;_perfect_metadata.json</code>.</p>
+                <pre>{
+  "pipeline_name": "yellow_tripdata",
+  "schedule": {
+    "cron": "0 2 * * *"
+  }
+}</pre>
+                <p>The cron syntax follows Linux standard cron format.</p>
+
+                <h3>6.2 — How Scheduling Happens During CI Deployment</h3>
+                <p>During CI deployment, the git pipeline runs:</p>
+                <pre>uvx prefect-cloud schedule &lt;project_name&gt;/main –cron &lt;cron&gt;</pre>
+                <p>Prefect Cloud reads the metadata file and automatically applies the schedule to the deployed pipeline. No manual user action is required.</p>
+
+                <h3>6.3 — Updating the Schedule Later</h3>
+                <p><strong>1. Update via Git (Recommended)</strong></p>
+                <p>Update the cron expression in the JSON file and raise a Merge Request. Once merged, CI deploys the updated schedule automatically.</p>
+
+                <p><strong>2. Update via Prefect UI (Urgent Fix Only)</strong></p>
+                <p>For urgent fixes, developers can update the cron schedule directly from Prefect Cloud UI. However, UI-only changes will be overwritten during the next Git deployment.</p>
+            </section>
+
+            <div style="margin-top: 3rem; text-align: center; color: #64748b;">
+                <p>&copy; Pipeline Documentation. All Rights Reserved.</p>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation Hub</title>
+    <style>
+        :root {
+            --bg-sidebar: #f8fafc;
+            --border-color: #e2e8f0;
+            --accent-color: #2563eb;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --header-height: 60px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #fff;
+        }
+
+        /* --- Sidebar --- */
+        aside {
+            width: 280px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            padding: 2rem 1rem;
+        }
+
+        .brand {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 2rem;
+            padding-left: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- Navigation Items --- */
+        nav ul { list-style: none; padding-left: 0; }
+        .nav-group { margin-bottom: 0.5rem; }
+
+        .nav-group-header {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: none;
+            border: none;
+            padding: 0.75rem;
+            color: #64748b;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        .nav-group-header:hover { background-color: #e2e8f0; color: var(--text-primary); }
+        .nav-group-header .arrow { font-size: 1rem; transition: transform 0.2s; }
+        .nav-group-header.active .arrow { transform: rotate(90deg); }
+
+        /* Submenu */
+        .nav-group-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            padding-left: 0.5rem;
+        }
+        .nav-group-content.open { max-height: 500px; margin-bottom: 1rem; }
+
+        /* Links */
+        nav li a {
+            display: block;
+            padding: 0.5rem 0.75rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.95rem;
+            border-radius: 6px;
+            margin-bottom: 2px;
+        }
+
+        nav li a:hover { background-color: white; color: var(--text-primary); }
+
+        /* Highlight when clicked (simple JS toggle) */
+        nav li a.selected { background-color: #eff6ff; color: var(--accent-color); font-weight: 500; }
+
+        /* --- Main Content Window (Iframe) --- */
+        main {
+            flex: 1;
+            height: 100vh;
+            position: relative;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* Mobile Header */
+        header.mobile-header { display: none; }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            aside { display: none; position: absolute; z-index: 20; width: 100%; height: calc(100vh - 60px); top: 60px; }
+            aside.active { display: flex; }
+            header.mobile-header { display: flex; height: 60px; width: 100%; border-bottom: 1px solid #ddd; align-items: center; padding: 0 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="mobile-header">
+        <strong>Docs</strong>
+        <button id="menu-toggle" style="margin-left: auto;">☰</button>
+    </header>
+
+    <aside id="sidebar">
+        <div class="brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+            ETL Framework
+        </div>
+
+        <nav>
+            <!-- IMPORTANT: target="content-frame" loads the file inside the iframe -->
+            <div class="nav-group">
+                <button class="nav-group-header"><span>Framework Guide</span> <span class="arrow">&rsaquo;</span></button>
+                <ul class="nav-group-content">
+                    <li><a href="perpose-scope.html" target="content-frame">a. Purpose & Scope</a></li>
+                    <!-- Link to the content file below -->
+                    <li><a href="architecture.html" target="content-frame">b. Architecture</a></li>
+                    <li><a href="folder-structure.html" target="content-frame">c. Folder Structure</a></li>
+                    <li><a href="build-new-project.html" target="content-frame">d. How to Build (Example)</a></li>
+                </ul>
+            </div>
+            <div class="nav-group">
+                <button class="nav-group-header"><span>API Reference</span> <span class="arrow">&rsaquo;</span></button>
+                <ul class="nav-group-content">
+                    <li><a href="api_perfect.html" target="content-frame">a. Perfect Pipeline</a></li>
+                    <li><a href="api_spark.html" target="content-frame">b. Spark Pipeline</a></li>
+                </ul>
+            </div>
+            <div class="nav-group">
+                <button class="nav-group-header"><span>Metadata Configuration</span> <span class="arrow">&rsaquo;</span></button>
+                <ul class="nav-group-content">
+                    <li><a href="perfect_metadata.html" target="content-frame">a. Perfect Pipeline Metadata</a></li>
+                    <li><a href="spark_metadata.html" target="content-frame">b. Spark Pipeline Metadata</a></li>
+                </ul>
+            </div>
+        </nav>
+    </aside>
+
+    <main>
+        <!-- The 'src' here is the default page shown on load -->
+        <iframe name="content-frame" src="content.html" title="Content Area"></iframe>
+    </main>
+
+    <script>
+        // Sidebar Accordion Logic
+        document.querySelectorAll('.nav-group-header').forEach(h => {
+            h.addEventListener('click', () => {
+                h.classList.toggle('active');
+                h.nextElementSibling.classList.toggle('open');
+            });
+        });
+
+        // Mobile Toggle
+        document.getElementById('menu-toggle')?.addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+
+        // Highlight active link logic
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', function() {
+                document.querySelectorAll('nav a').forEach(l => l.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+    </script>
+</body>
+</html>

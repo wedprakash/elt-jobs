@@ -1,0 +1,140 @@
+<section id="purpose-scope" class="doc-section">
+    <style>
+        /* Local styles for this section to make it look good immediately.
+           We can move these to a global style.css later. */
+        .doc-section {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #fff;
+        }
+
+        .doc-header {
+            border-bottom: 2px solid #eaecef;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .doc-purpose {
+            background-color: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+        }
+
+        .doc-scope-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .scope-item {
+            background: #ffffff;
+            border: 1px solid #e1e4e8;
+            border-radius: 6px;
+            padding: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .scope-item strong {
+            color: #0366d6;
+        }
+
+        .nested-list {
+            margin-top: 10px;
+            padding-left: 20px;
+            border-left: 2px solid #e1e4e8;
+        }
+
+        .nested-list ul {
+            list-style-type: none; /* Remove default bullets for cleaner look */
+            padding-left: 10px;
+        }
+
+        .nested-list li {
+            margin-bottom: 5px;
+        }
+
+        .limitations-box {
+            margin-top: 30px;
+            background-color: #fff5f5;
+            border: 1px solid #ffcccc;
+            color: #990000;
+            padding: 20px;
+            border-radius: 6px;
+        }
+
+        .limitations-box h3 {
+            margin-top: 0;
+            color: #cc0000;
+            font-size: 1.2em;
+        }
+
+        h2 { font-size: 2rem; margin-bottom: 0.5rem; }
+        h3 { font-size: 1.5rem; margin-top: 0; margin-bottom: 1rem; }
+    </style>
+
+    <div class="doc-header">
+        <h2>Purpose & Scope</h2>
+    </div>
+
+    <div class="doc-purpose">
+        <h3>Purpose</h3>
+        <p>
+            The ELT framework is designed to standardize ELT pipeline development, enabling fast, configuration-driven pipelines with minimal coding. It also supports AI-assisted ELT development, allowing automated generation of pipeline components based on predefined metadata and templates.
+        </p>
+    </div>
+
+    <h3>Scope</h3>
+    <p>The framework covers the following:</p>
+
+    <div class="doc-scope-container">
+        <div class="scope-item">
+            <strong>Data Extraction:</strong> Supports reading data from GCS and S3 in CSV, JSON, and Parquet formats.
+        </div>
+
+        <div class="scope-item">
+            <strong>Transformation:</strong>
+            <div class="nested-list">
+                <ul>
+                    <li>
+                        <strong>Spark:</strong> Handles raw data loading and transformations.
+                    </li>
+                    <li>
+                        <strong>dbt:</strong>
+                        <ul>
+                            <li><strong>STG (Staging):</strong> Performs initial data cleaning and quality checks.</li>
+                            <li><strong>MART:</strong> Generates metrics and aggregates for analytics.</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="scope-item">
+            <strong>Loading into Snowflake:</strong> Data is loaded into RAW, STG, and MART layers.
+        </div>
+
+        <div class="scope-item">
+            <strong>Orchestration:</strong> Managed via Prefect, which handles task dependencies and workflow execution.
+        </div>
+    </div>
+
+    <br>
+
+
+    <div class="limitations-box">
+        <h3>Limitations / Out of Scope</h3>
+        <ul>
+            <li>Real-time streaming pipelines are not supported; only batch ELT pipelines are handled.</li>
+            <li>Advanced monitoring or alerting outside Prefect’s capabilities is not included.</li>
+            <li>Any transformation logic not covered by Spark or dbt templates must be manually implemented.</li>
+        </ul>
+    </div>
+
+</section>

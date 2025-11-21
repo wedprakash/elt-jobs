@@ -1,0 +1,140 @@
+<section id="architecture" class="doc-section">
+    <style>
+        /* Diagram Placeholder Style */
+        .diagram-placeholder {
+            width: 100%;
+            height: 250px;
+            background-color: #f0f2f5;
+            border: 2px dashed #cbd5e0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #718096;
+            font-weight: bold;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .diagram-label {
+            background: #fff;
+            padding: 10px 20px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Reuse card styles from previous section for consistency */
+        .arch-card {
+            background: #ffffff;
+            border: 1px solid #e1e4e8;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .arch-card h4 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-size: 1.1rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+        }
+
+        .arch-list {
+            padding-left: 20px;
+            margin: 0;
+        }
+
+        .arch-list li {
+            margin-bottom: 8px;
+        }
+
+        /* Summary Box Style */
+        .doc-summary {
+            background-color: #e6fffa;
+            border: 1px solid #b2f5ea;
+            color: #234e52;
+            padding: 20px;
+            border-radius: 6px;
+            margin-top: 30px;
+        }
+
+        .doc-summary h4 {
+            margin-top: 0;
+            color: #285e61;
+        }
+    </style>
+
+    <h2>Architecture</h2>
+    <p>
+        The ELT framework follows a modular, batch-oriented architecture designed for standardized, configuration-driven pipelines. The flow of data and components involved are described below:
+    </p>
+
+    <div class="image-container">
+        <!--
+            We are using a professional placeholder image (placehold.co) to represent
+            the ETL Architecture Diagram.
+            The image is 800x400 with a clean color scheme (Gray BG, White text).
+            Replace this URL with your actual image file path later, keeping the classes for responsiveness.
+        -->
+        <img
+            src="diagram-export-21-11-2025-11_38_25.png"
+            alt="Conceptual architecture diagram showing the flow from ingestion to storage."
+            class="architecture-diagram"
+        >
+    </div>
+
+
+
+    <div class="arch-card">
+        <h4>Data Sources</h4>
+        <p>
+            Raw data lands in GCS or S3 in JSON, Parquet, or CSV formats. Each source has its own dedicated pipeline.
+        </p>
+    </div>
+
+    <div class="arch-card">
+        <h4>Spark Transformation Layer</h4>
+        <ul class="arch-list">
+            <li>Spark reads raw data from the source locations.</li>
+            <li>It performs initial transformations and writes the processed data into the RAW layer in Snowflake.</li>
+        </ul>
+    </div>
+
+    <div class="arch-card">
+        <h4>dbt Transformation Layer</h4>
+        <p>dbt manages further transformations using three types of models:</p>
+        <ul class="arch-list">
+            <li><strong>Source Models:</strong> Read data directly from the RAW layer in Snowflake.</li>
+            <li><strong>Staging (STG) Models:</strong> Take data from Source models, perform data validation and quality checks, and write the results to the STG layer in Snowflake.</li>
+            <li><strong>Mart Models:</strong> Take data from the STG layer, apply business-specific transformations, and write the output to the MART layer, which is the final destination for analytics and reporting.</li>
+        </ul>
+    </div>
+
+    <div class="arch-card">
+        <h4>Orchestration Layer (Prefect)</h4>
+        <ul class="arch-list">
+            <li>Prefect orchestrates all pipelines and ensures task dependencies, scheduling, and workflow execution.</li>
+            <li>Each source dataset has its dedicated Prefect pipeline.</li>
+            <li>For any new source, a new pipeline must be configured, following the same orchestration structure.</li>
+        </ul>
+    </div>
+
+    <div class="arch-card">
+        <h4>Supporting Components</h4>
+        <ul class="arch-list">
+            <li><strong>Metadata Files:</strong> Contain pipeline-specific configurations, schedules, and transformation rules.</li>
+            <li><strong>AI Assistance:</strong> Can be used to auto-generate pipeline templates, Spark scripts, and dbt models based on metadata.</li>
+        </ul>
+    </div>
+
+    <div class="doc-summary">
+        <h4>Summary</h4>
+        <p>
+            The framework enforces a clear separation of layers (RAW → STG → MART), ensures data quality via dbt staging models, and provides config-driven orchestration through Prefect. This structure allows rapid onboarding of new data sources with minimal coding effort.
+        </p>
+    </div>
+
+</section>

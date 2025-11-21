@@ -6,17 +6,6 @@
       "run",
       "test"
     ],
-    "models": {
-      "raw": {
-        "table": "YELLOW_TAXI"
-      },
-      "stg": {
-        "table": "STG_YELLOW_TAXI"
-      },
-      "mart": {
-        "table": "FACT_YELLOW_TAXI"
-      }
-    },
     "profile_directory": "/root/.dbt"
   },
   "spark_job": {

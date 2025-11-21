@@ -8,23 +8,37 @@ import os
 
 
 @task(retries=2, retry_delay_seconds=5, log_prints=True)
-def build_dbt_project() -> Path:
+def build_dbt_project(metadata) -> Path:
     """
-    Locate the dbt project inside the Prefect-cloned GitHub repository.
+        Dynamically determines the file path to the specific dbt project directory
+        within the cloned repository structure.
 
-    Prefect clones the repo automatically when using:
-        --from https://github.com/<user>/<repo> --credentials github-cred
+        This task uses the location of the current file (`__file__`) to locate
+        the repository root and constructs the dbt project path based on the
+        convention: `repo_root/dbt_project/{pipeline_name}`. It ensures the
+        directory exists before returning the path.
 
-    This function simply identifies the dbt project directory without downloading ZIPs.
-    """
+        Args:
+            metadata (dict): A dictionary containing pipeline configuration metadata.
+                             Expected key: 'pipeline_name' (str), which corresponds
+                             to the subfolder name of the dbt project.
 
+        Returns:
+            Path: The absolute file system path to the dbt project directory
+                  (e.g., /opt/prefect/repo-name/dbt_project/my_pipeline_name).
+
+        Raises:
+            ValueError: If the calculated dbt project directory does not exist,
+                        indicating a misconfigured repository structure or incorrect
+                        `pipeline_name` in the metadata.
+        """
     # Prefect stores cloned repo under /opt/prefect/<repo-name>-<branch>
     # Example: /opt/prefect/elt-jobs-main/
     # Dynamically detect repo root based on file location.
     repo_root = Path(__file__).resolve().parents[2]  # perfect/flow/... → repo root
-
+    pipeline_name = metadata["pipeline_name"]
     # Your dbt project lives inside the repo, e.g.: repo/dbt/
-    project_dir = repo_root / "dbt_project/taxi_project"
+    project_dir = repo_root / f"dbt_project/{pipeline_name}"
 
     print(f"Detected repo root: {repo_root}")
     print(f"Looking for dbt project at: {project_dir}")
@@ -32,7 +46,7 @@ def build_dbt_project() -> Path:
     if not project_dir.exists():
         raise ValueError(
             f"dbt project directory not found at {project_dir}. "
-            f"Make sure your repo contains a 'dbt_project/taxi_project' folder."
+            f"Make sure your repo contains a 'dbt_project/{pipeline_name}' folder."
         )
 
     print(f"Using dbt project located at: {project_dir}\n")
@@ -41,14 +55,22 @@ def build_dbt_project() -> Path:
 
 @task(retries=2, retry_delay_seconds=5, log_prints=True)
 def run_dbt_commands(commands: list[str], project_dir: Path, profile_dir: Path) -> None:
-    """Run dbt commands using the modern prefect-dbt integration.
-
-    Uses PrefectDbtRunner which provides enhanced logging, failure handling,
-    and automatic Prefect event emission for dbt node status changes.
-    This is much more robust than subprocess calls and integrates natively
-    with Prefect's observability features.
     """
+        Executes a list of dbt (Data Build Tool) commands sequentially using the Prefect dbt integration.
 
+        This task configures a dbt environment dynamically using the provided project
+        and profile directories, and then iterates through the list of commands,
+        printing the execution status for each. Failures are logged but do not
+        stop the Prefect flow immediately due to `raise_on_failure=False`.
+
+        Args:
+            commands (list[str]): A list of dbt command strings to execute (e.g., ["deps", "seed", "run"]).
+            project_dir (Path): The file system path to the dbt project directory (containing dbt_project.yml).
+            profile_dir (Path): The file system path to the directory containing the profiles.yml file.
+
+        Returns:
+            None: The function executes commands and does not return a value.
+        """
     print(f"Running dbt commands: {commands}\n")
 
     # Configure dbt settings to point to our project directory
@@ -69,6 +91,27 @@ def run_dbt_commands(commands: list[str], project_dir: Path, profile_dir: Path) 
 
 @task(retries=2, retry_delay_seconds=5, log_prints=True)
 def create_profiles_file(metadata) -> Path:
+    """
+        Creates the required dbt `profiles.yml` file for connecting to Snowflake.
+
+        This task uses parameters from the provided job metadata and securely
+        retrieves Snowflake connection credentials from Prefect Secrets to
+        generate the configuration file necessary for dbt execution.
+
+        Args:
+            metadata (dict): A dictionary containing pipeline configuration metadata.
+                             Expected keys include:
+                             - 'dbt': Must contain 'profile_directory' (str)
+                             - 'pipeline_name': (str) used as the dbt profile name
+
+        Returns:
+            Path: The absolute path to the generated `profiles.yml` file.
+
+        Raises:
+            KeyError: If required keys are missing in the input `metadata` dictionary
+                      or the retrieved 'snowflake-creds' Secret.
+            OSError: If there is an issue creating the directory or writing the file.
+        """
     root_profile_dir = Path(metadata["dbt"]["profile_directory"])
     os.makedirs(root_profile_dir, exist_ok=True)
     profile_file = "profiles.yml"
@@ -111,7 +154,7 @@ def dbt_flow(metadata) -> None:
     native dbt execution.
     """
     profile_dir = create_profiles_file(metadata)
-    project_dir = build_dbt_project()
+    project_dir = build_dbt_project(metadata)
 
     # dbt commands – executed sequentially using prefect-dbt integration
     commands = metadata["dbt"]["commands"]

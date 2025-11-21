@@ -1,0 +1,322 @@
+<section id="project-structure" class="doc-section">
+    <style>
+        /* Tree View Styling - Looks like a code editor */
+        .tree-view {
+            background-color: #1e1e1e; /* VS Code Dark */
+            color: #d4d4d4;
+            font-family: "Consolas", "Monaco", "Courier New", monospace;
+            padding: 20px;
+            border-radius: 8px;
+            white-space: pre; /* Preserves the text alignment exactly */
+            overflow-x: auto; /* Adds scrollbar if tree is too wide */
+            font-size: 0.85rem;
+            line-height: 1.4;
+            margin-bottom: 30px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        /* Folder Detail Cards */
+        .folder-card {
+            background: #fff;
+            border: 1px solid #e1e4e8;
+            border-left: 5px solid #6c757d; /* Default grey border */
+            border-radius: 4px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        /* Color coding for specific folders for visual distinction */
+        .folder-card.dbt { border-left-color: #ff6b6b; } /* dbt Orange/Red */
+        .folder-card.spark { border-left-color: #e67e22; } /* Spark Orange */
+        .folder-card.prefect { border-left-color: #339af0; } /* Prefect Blue */
+        .folder-card.meta { border-left-color: #20c997; } /* Teal */
+
+        .folder-header {
+            background-color: #f8f9fa;
+            padding: 12px 20px;
+            border-bottom: 1px solid #eaecef;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+        }
+
+        .folder-content {
+            padding: 20px;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: #555;
+            display: block;
+            margin-bottom: 5px;
+            margin-top: 15px;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-label:first-child { margin-top: 0; }
+
+        /* List styling within cards */
+        .folder-content ul {
+            margin: 5px 0;
+            padding-left: 20px;
+        }
+        .folder-content li {
+            margin-bottom: 5px;
+        }
+
+        /* Description Section Styling */
+        .desc-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .desc-item {
+            background: #fcfcfc;
+            border: 1px solid #eee;
+            padding: 15px;
+            border-radius: 6px;
+        }
+        .desc-item code {
+            background: #eaecef;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #d63384;
+            font-family: monospace;
+            font-weight: bold;
+        }
+
+        h3 { margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+    </style>
+
+    <h2>Project Structure and File Organization</h2>
+    <p>The ELT framework is organized in a modular and standardized manner, ensuring clarity and maintainability. Each component of the framework has a dedicated folder, as described below:</p>
+
+    <div class="tree-view">
+elt-jobs/
+│
+├── .venv/                        # Python virtual environment
+│
+├── dbt_project/                  # dbt project for transformations
+│   ├── logs/                     # dbt logs for model runs
+│   └── yellow_tripdata/          # Pipeline-specific dbt project
+│       ├── .venv/                # Optional virtual environment for dbt
+│       ├── models/               # dbt models
+│       │   ├── marts/            # Final fact and aggregate tables
+│       │   │   ├── fact_trips.sql
+│       │   │   └── fact_trips.yml
+│       │   ├── sources/          # Source definitions
+│       │   │   └── yellow_tripdata_source.yml
+│       │   └── staging/          # Staging models with data quality checks
+│       │       ├── stg_yellow_tripdata.sql
+│       │       └── stg_yellow_tripdata.yml
+│       ├── .gitignore
+│       ├── dbt_project.yml       # dbt project configuration
+│       ├── package-lock.yml
+│       ├── packages.yml          # dbt dependencies
+│       └── README.md             # dbt pipeline documentation
+│
+├── metadata/                     # Pipeline metadata for AI and orchestration
+│   └── yellow_tripdata.json
+│
+├── perfect/                      # Prefect orchestration layer
+│   ├── flow/                     # Prefect pipeline flows
+│   │   └── yellow_tripdata.py
+│   ├── metadata/                 # Metadata utilities
+│   │   ├── metadata_reader.py
+│   │   └── yellow_tripdata.json
+│   ├── task/                     # Prefect tasks
+│   │   ├── dbt.py                # dbt-related tasks
+│   │   └── pyspark.py            # Spark-related tasks
+│   └── requirements_perfect.txt  # Prefect-specific dependencies
+│
+├── spark_pipeline/               # Spark transformation layer
+│   ├── jobs/                     # Spark job entry points
+│   │   ├── __init__.py
+│   │   └── ingest_data_source_to_snowflake.py
+│   ├── transformation/           # Transformation logic and pipelines
+│   │   ├── __init__.py
+│   │   ├── base_transformer.py   # Base classes for transformations
+│   │   ├── registry.py           # Transformer registry
+│   │   ├── transformer_factory.py # Factory to create transformers dynamically
+│   │   └── yellow_tripdata_transformer.py # Pipeline-specific transformer
+│   └── utils/                    # Utility functions
+│       ├── __init__.py
+│       ├── snowflake_utils.py    # Snowflake helper functions
+│       ├── spark_utils.py        # Spark session & helpers
+│       └── utils.py              # Generic utilities
+│
+├── .gitignore
+├── pyproject.toml                # Project metadata
+├── README.md                     # Main repository documentation
+├── setup.py                      # Package setup for the framework
+└── snowflake_credentials.json    # Snowflake credentials (secure storage)
+    </div>
+
+
+
+[Image of folder structure diagram with icons]
+
+
+    <h3>Description</h3>
+    <div class="desc-grid">
+        <div class="desc-item">
+            <p><code>dbt_project/</code> Contains pipeline-specific dbt projects. <strong>models/</strong> is divided into <strong>sources/</strong>, <strong>staging/</strong>, and <strong>marts/</strong> for source definition, data validation, and business metrics, respectively. <strong>yellow_tripdata/</strong> folder represents a pipeline; each new source will have its own folder.</p>
+        </div>
+        <div class="desc-item">
+            <p><code>metadata/</code> Stores JSON metadata for pipelines, which drives AI-assisted generation and Prefect orchestration.</p>
+        </div>
+        <div class="desc-item">
+            <p><code>perfect/</code> Prefect orchestration layer, containing flows, tasks, and metadata utilities. Each source has a dedicated Prefect flow.</p>
+        </div>
+        <div class="desc-item">
+            <p><code>spark_pipeline/</code> Contains all Spark jobs, transformation logic, and utility modules. <strong>jobs/</strong> contains pipeline entry points; <strong>transformation/</strong> contains reusable classes and pipeline-specific transformers; <strong>utils/</strong> contains helper functions for Spark and Snowflake operations.</p>
+        </div>
+        <div class="desc-item">
+            <p><strong>Root files:</strong> <code>README.md</code> documents the framework. <code>setup.py</code> and <code>pyproject.toml</code> are used for installing dependencies. <code>snowflake_credentials.json</code> stores credentials for Snowflake access (should be secured in production).</p>
+        </div>
+    </div>
+
+    <h3>Folder-Level Details</h3>
+
+    <div class="folder-card">
+        <div class="folder-header">1. .venv/</div>
+        <div class="folder-content">
+            <span class="detail-label">Purpose</span>
+            <p>Python virtual environment for dependency isolation.</p>
+
+            <span class="detail-label">Contents</span>
+            <p>All installed Python packages required for the framework.</p>
+
+            <span class="detail-label">Usage</span>
+            <ul>
+                <li>Activate this environment before running Spark jobs, Prefect flows, or dbt commands.</li>
+                <li>Ensures consistent dependencies across all environments.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="folder-card dbt">
+        <div class="folder-header">2. dbt_project/</div>
+        <div class="folder-content">
+            <span class="detail-label">Purpose</span>
+            <p>Contains all dbt projects for pipeline-specific transformations.</p>
+
+            <span class="detail-label">Contents</span>
+            <ul>
+                <li><code>logs/</code> – dbt execution logs.</li>
+                <li><code>&lt;pipeline_name&gt;/</code> – Each source pipeline has its own dbt project folder:
+                    <ul>
+                        <li><code>models/</code> – Organized into:
+                            <ul>
+                                <li><code>sources/</code> – Defines source tables from Snowflake RAW layer.</li>
+                                <li><code>staging/</code> – dbt staging models; includes data validation and quality checks.</li>
+                                <li><code>marts/</code> – Final business models for analytics and reporting.</li>
+                            </ul>
+                        </li>
+                        <li><code>.gitignore</code>, <code>dbt_project.yml</code>, <code>packages.yml</code>, <code>package-lock.yml</code> – dbt configuration and dependencies.</li>
+                        <li><code>README.md</code> – Pipeline-specific documentation.</li>
+                    </ul>
+                </li>
+            </ul>
+
+            <span class="detail-label">Usage</span>
+            <ul>
+                <li>dbt reads the RAW layer from Snowflake, transforms data, and writes to STG and MART layers.</li>
+                <li>AI agents can auto-generate new dbt models for additional pipelines in this folder.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="folder-card meta">
+        <div class="folder-header">3. metadata/</div>
+        <div class="folder-content">
+            <span class="detail-label">Purpose</span>
+            <p>Central repository for pipeline-specific configuration metadata.</p>
+
+            <span class="detail-label">Contents</span>
+            <p>JSON files (e.g., <code>yellow_tripdata.json</code>) containing:</p>
+            <ul>
+                <li>Source location (S3/GCS)</li>
+                <li>File formats (CSV, JSON, Parquet)</li>
+                <li>Destination tables (RAW, STG, MART)</li>
+                <li>Transformation rules and schedule details</li>
+            </ul>
+
+            <span class="detail-label">Usage</span>
+            <ul>
+                <li>Spark jobs and Prefect flows read metadata to configure pipelines dynamically.</li>
+                <li>AI agents can use metadata to auto-generate pipeline code, Spark jobs, and dbt models.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="folder-card prefect">
+        <div class="folder-header">4. perfect/</div>
+        <div class="folder-content">
+            <span class="detail-label">Purpose</span>
+            <p>Prefect orchestration layer to manage workflow execution.</p>
+
+            <span class="detail-label">Contents</span>
+            <ul>
+                <li><code>flow/</code> – Prefect flows for each pipeline (e.g., <code>yellow_tripdata.py</code>).</li>
+                <li><code>task/</code> – Tasks that wrap Spark and dbt operations (<code>pyspark.py</code>, <code>dbt.py</code>).</li>
+                <li><code>metadata/</code> – Utilities to read and parse metadata (<code>metadata_reader.py</code>).</li>
+                <li><code>requirements_perfect.txt</code> – Prefect-specific Python dependencies.</li>
+            </ul>
+
+            <span class="detail-label">Usage</span>
+            <ul>
+                <li>Orchestrates extraction, transformation, and load tasks.</li>
+                <li>Handles scheduling, retries, and task dependencies for each pipeline.</li>
+                <li>Each source dataset has a dedicated Prefect pipeline; new sources require a new pipeline setup.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="folder-card spark">
+        <div class="folder-header">5. spark_pipeline/</div>
+        <div class="folder-content">
+            <span class="detail-label">Purpose</span>
+            <p>Handles Spark-based data transformations.</p>
+
+            <span class="detail-label">Contents</span>
+            <ul>
+                <li><code>jobs/</code> – Entry point scripts for Spark pipelines (<code>ingest_data_source_to_snowflake.py</code>).</li>
+                <li><code>transformation/</code> – Transformer classes and pipeline-specific logic:
+                    <ul>
+                        <li><code>base_transformer.py</code> – Base class for all transformers.</li>
+                        <li><code>registry.py</code> – Maps pipeline names to transformer classes.</li>
+                        <li><code>transformer_factory.py</code> – Dynamically creates transformers for pipelines.</li>
+                        <li><code>&lt;pipeline_name&gt;_transformer.py</code> – Pipeline-specific transformation logic.</li>
+                    </ul>
+                </li>
+                <li><code>utils/</code> – Helper functions for Spark sessions, Snowflake writes, and general utilities (<code>spark_utils.py</code>, <code>snowflake_utils.py</code>, <code>utils.py</code>).</li>
+            </ul>
+
+            <span class="detail-label">Usage</span>
+            <ul>
+                <li>Spark jobs read raw data from GCS/S3, transform it, and write to Snowflake RAW layer.</li>
+                <li>AI agents can generate new transformer classes for new pipelines.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="folder-card">
+        <div class="folder-header">6. Root-Level Files</div>
+        <div class="folder-content">
+            <ul>
+                <li><code>.gitignore</code> – Ignore virtual environment, logs, credentials, and temporary files.</li>
+                <li><code>setup.py</code> & <code>pyproject.toml</code> – Framework packaging and dependency management.</li>
+                <li><code>README.md</code> – Main repository documentation.</li>
+                <li><code>snowflake_credentials.json</code> – Snowflake connection details (should be secured in production).</li>
+            </ul>
+        </div>
+    </div>
+
+</section>
